@@ -1,0 +1,15 @@
+// Premium UI: desk styles.
+// Rules:
+//  * theme styling is scoped under html[data-pui-on] (kill switch / safe mode / uninstall = stock Frappe)
+//  * only Frappe's CSS variables or our own pui- classes are targeted
+//  * logical properties (inline-start/end) so RTL works without extra code
+//  * print views are never touched
+
+@import "./pui/buttons";
+@import "./pui/density";
+@import "./pui/forms";
+@import "./pui/list";
+@import "./pui/switcher";
+@import "./pui/launcher";
+@import "./pui/notes";
+@import "./pui/studio";

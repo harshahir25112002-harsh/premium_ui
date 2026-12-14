@@ -1,0 +1,58 @@
+.pui-studio {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 380px;
+	gap: 20px;
+	align-items: start;
+	padding: 12px 0 40px;
+
+	.pui-studio-controls {
+		background-color: var(--card-bg);
+		border: 1px solid var(--border-color);
+		border-radius: var(--border-radius-lg);
+		padding: 8px 4px;
+	}
+
+	.pui-studio-preview {
+		position: sticky;
+		top: calc(var(--navbar-height, 0px) + var(--page-head-height, 48px) + 12px);
+		background-color: var(--card-bg);
+		border: 1px solid var(--border-color);
+		border-radius: var(--border-radius-lg);
+		padding: 16px;
+		box-shadow: var(--pui-shadow, none);
+		.pui-section-title {
+			font-size: var(--text-sm, 12px);
+			font-weight: 600;
+			color: var(--text-muted);
+			text-transform: uppercase;
+			letter-spacing: 0.04em;
+		}
+	}
+
+	.pui-studio-sample {
+		display: flex;
+		flex-direction: column;
+		gap: 14px;
+	}
+	.pui-sample-row {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+	.pui-sample-control {
+		margin: 0;
+	}
+	.pui-sample-table {
+		margin: 0;
+		font-size: var(--text-sm, 12px);
+	}
+}
+
+@media (max-width: 991px) {
+	.pui-studio {
+		grid-template-columns: 1fr;
+		.pui-studio-preview {
+			position: static;
+		}
+	}
+}

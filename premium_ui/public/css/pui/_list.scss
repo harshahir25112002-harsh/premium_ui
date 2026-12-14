@@ -1,0 +1,192 @@
+// Advanced list view + Grid (card) view. Scoped to List view pages (.list-view);
+// Report, Kanban, Calendar and other views are untouched.
+
+$p: var(--pui-primary, var(--text-color));
+
+.pui-card-media {
+	display: none;
+}
+
+// ---------- Advanced list ----------
+html[data-pui-on][data-pui-list] .list-view .frappe-list {
+	// Frappe's hover/selection colours come from this variable
+	--highlight-color: color-mix(in srgb, #{$p} 5%, var(--card-bg));
+	background-color: var(--card-bg);
+	border: 1px solid var(--border-color);
+	border-radius: var(--border-radius-lg);
+	box-shadow: var(--pui-shadow, none);
+	padding: 4px;
+
+	.list-row .level-right {
+		background-color: var(--card-bg);
+	}
+	.list-row-container:not(:first-child):hover .level-right {
+		background-color: var(--highlight-color);
+	}
+	.list-row-head {
+		font-weight: 500;
+		color: var(--text-muted);
+	}
+	.list-subject a {
+		color: var(--heading-color);
+		font-weight: 500;
+	}
+	.list-row .indicator-pill {
+		font-weight: 500;
+		padding-inline: 8px;
+	}
+	.list-row-container:first-child {
+		background-color: var(--card-bg);
+	}
+	.list-paging-area {
+		border-top-color: var(--border-color);
+	}
+}
+
+// ---------- Grid (card) view ----------
+html[data-pui-on] .list-view .frappe-list.pui-grid {
+	.result-container .result {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+		// rows size to their cards, never to the list container's height
+		grid-auto-rows: max-content;
+		align-content: start;
+		gap: 12px;
+		padding: 8px 4px 12px;
+		min-width: 0;
+		width: 100%;
+	}
+
+	// Header row: keep "select all" + count, hide the column titles
+	.result .list-row-container:first-child {
+		grid-column: 1 / -1;
+		position: static;
+		width: auto !important;
+		.list-header-subject > .list-row-col:not(:first-child) {
+			display: none;
+		}
+	}
+
+	.result .list-row-container:not(:first-child) {
+		display: block;
+		height: auto;
+		width: auto !important;
+		min-width: 0 !important;
+		padding: 0;
+		border: 1px solid var(--border-color);
+		border-radius: var(--border-radius-lg);
+		background-color: var(--card-bg);
+		box-shadow: var(--pui-shadow, none);
+		overflow: hidden;
+		transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+		&:hover {
+			transform: translateY(-2px);
+			box-shadow: var(--shadow-md);
+			border-color: color-mix(in srgb, #{$p} 35%, var(--border-color));
+			background-color: var(--card-bg);
+		}
+		&:has(.list-row-checkbox:checked) {
+			border-color: #{$p};
+			box-shadow: 0 0 0 1px #{$p};
+		}
+	}
+
+	.result .list-row {
+		display: flex;
+		flex-direction: column;
+		align-items: stretch;
+		height: auto;
+		border-bottom: 0;
+		& > * {
+			flex-shrink: 0;
+		}
+	}
+
+	.result .list-row .level-left {
+		// visible overflow so the card grows to fit its fields
+		overflow: visible;
+		white-space: normal;
+		display: flex;
+		flex-direction: column;
+		align-items: stretch;
+		flex: 1 0 auto;
+		min-width: 0;
+		padding: 10px 12px;
+		gap: 4px;
+	}
+
+	.result .list-row-container .level-left .list-row-col {
+		// Frappe sizes list columns with flex-basis; in a vertical card that would become height
+		min-width: 0 !important;
+		max-width: none !important;
+		width: 100% !important;
+		flex: 0 0 auto !important;
+		height: auto !important;
+		margin: 0;
+		display: flex;
+		align-items: center;
+		justify-content: flex-start !important;
+		text-align: start !important;
+		gap: 8px;
+		& > * {
+			min-width: 0;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+		&.hide {
+			display: none;
+		}
+	}
+
+	.list-row-col[data-pui-label]::before {
+		content: attr(data-pui-label);
+		flex: 0 0 42%;
+		color: var(--text-muted);
+		font-size: var(--text-xs, 11px);
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.result .list-row .list-row-col.list-subject {
+		font-size: var(--text-md, 14px);
+		margin-bottom: 4px;
+		a {
+			font-weight: 600;
+		}
+	}
+
+	.result .list-row .level-right {
+		position: static;
+		width: auto !important;
+		flex: none !important;
+		border-left: 0;
+		border-top: 1px solid var(--border-color);
+		background-color: var(--subtle-accent);
+		padding: 6px 12px;
+		box-shadow: none !important;
+	}
+
+	.pui-card-media {
+		display: block;
+		height: 130px;
+		background-size: cover;
+		background-position: center;
+		background-color: var(--subtle-fg);
+	}
+	.pui-media-empty {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		font-size: 28px;
+		font-weight: 600;
+		color: #{$p};
+		background-color: color-mix(in srgb, #{$p} 9%, var(--card-bg));
+	}
+}
+
+.pui-grid-toggle[aria-pressed="true"] {
+	color: var(--pui-primary, var(--text-color)) !important;
+	background-color: color-mix(in srgb, var(--pui-primary, var(--gray-500)) 12%, transparent);
+}

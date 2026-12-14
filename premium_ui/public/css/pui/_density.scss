@@ -1,0 +1,12 @@
+// Density: Comfortable = Frappe's own sizes (no change).
+html[data-pui-on][data-pui-density="compact"] {
+	--btn-height: 26px;
+	--input-height: 28px;
+	--list-row-height: 26px;
+}
+
+html[data-pui-on][data-pui-density="spacious"] {
+	--btn-height: 32px;
+	--input-height: 34px;
+	--list-row-height: 36px;
+}

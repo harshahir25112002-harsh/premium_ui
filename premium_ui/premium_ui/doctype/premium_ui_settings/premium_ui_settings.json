@@ -1,0 +1,168 @@
+{
+ "actions": [],
+ "creation": "2026-12-14 10:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "enabled",
+  "column_break_enabled",
+  "safe_mode_help",
+  "theme_section",
+  "default_theme",
+  "default_density",
+  "column_break_theme",
+  "allow_user_theme",
+  "lock_theme",
+  "features_section",
+  "enable_premium_buttons",
+  "enable_premium_forms",
+  "enable_advanced_list",
+  "column_break_features",
+  "enable_grid_view",
+  "enable_app_launcher",
+  "column_break_features_2",
+  "enable_sticky_notes",
+  "enable_language_switcher"
+ ],
+ "fields": [
+  {
+   "default": "1",
+   "description": "Master switch. Turn off to instantly return every user to the standard Frappe look.",
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "Enable Premium UI"
+  },
+  {
+   "fieldname": "column_break_enabled",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "safe_mode_help",
+   "fieldtype": "HTML",
+   "options": "<p class=\"text-muted small\">Safe mode: add <code>?pui_safe=1</code> to any desk URL to load plain Frappe in that browser tab (useful for troubleshooting). Add <code>?pui_safe=0</code> to leave safe mode.</p>"
+  },
+  {
+   "fieldname": "theme_section",
+   "fieldtype": "Section Break",
+   "label": "Themes"
+  },
+  {
+   "description": "Theme used for users who have not picked their own (and for everyone when the theme is locked).",
+   "fieldname": "default_theme",
+   "fieldtype": "Link",
+   "label": "Default Theme",
+   "options": "UI Theme"
+  },
+  {
+   "default": "Comfortable",
+   "fieldname": "default_density",
+   "fieldtype": "Select",
+   "label": "Default Density",
+   "options": "Comfortable\nCompact\nSpacious"
+  },
+  {
+   "fieldname": "column_break_theme",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "1",
+   "description": "Users can choose their own theme from the user menu (Premium Theme).",
+   "fieldname": "allow_user_theme",
+   "fieldtype": "Check",
+   "label": "Allow Users to Choose Theme"
+  },
+  {
+   "default": "0",
+   "description": "Force the Default Theme for everyone. Users' own choices are kept and come back when unlocked.",
+   "fieldname": "lock_theme",
+   "fieldtype": "Check",
+   "label": "Lock Default Theme for Everyone"
+  },
+  {
+   "fieldname": "features_section",
+   "fieldtype": "Section Break",
+   "label": "Features",
+   "description": "Each feature can be switched off on its own. Off = Frappe's standard look for that part."
+  },
+  {
+   "fieldname": "enable_premium_buttons",
+   "fieldtype": "Check",
+   "label": "Premium Buttons",
+   "default": "1",
+   "description": "Button styles from the theme (Solid, Soft, Outline, Gradient, Pill, Flat, 3D)."
+  },
+  {
+   "fieldname": "enable_premium_forms",
+   "fieldtype": "Check",
+   "label": "Premium Forms",
+   "default": "1",
+   "description": "Form style from the theme (Cards / Clean), polished tabs, inputs and child tables."
+  },
+  {
+   "fieldname": "enable_advanced_list",
+   "fieldtype": "Check",
+   "label": "Advanced List View",
+   "default": "1",
+   "description": "Sticky header, row hover, polished status pills and card-style list container."
+  },
+  {
+   "fieldname": "column_break_features",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "enable_grid_view",
+   "fieldtype": "Check",
+   "label": "Grid (Card) View",
+   "default": "1",
+   "description": "Adds a List / Grid toggle to every list. Each user's choice is remembered per DocType."
+  },
+  {
+   "fieldname": "enable_app_launcher",
+   "fieldtype": "Check",
+   "label": "App Launcher",
+   "default": "1",
+   "description": "Full-screen grid of all apps and workspaces with search (user menu \u2192 App Launcher)."
+  },
+  {
+   "fieldname": "column_break_features_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "enable_sticky_notes",
+   "fieldtype": "Check",
+   "label": "Sticky Notes",
+   "default": "1",
+   "description": "Private colour-coded notes, optionally linked to a document (user menu \u2192 My Notes)."
+  },
+  {
+   "fieldname": "enable_language_switcher",
+   "fieldtype": "Check",
+   "label": "Language Switcher",
+   "default": "1",
+   "description": "Users change their language from the user menu. RTL languages switch the layout automatically."
+  }
+ ],
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-12-14 18:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Premium UI",
+ "name": "Premium UI Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

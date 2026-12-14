@@ -1,0 +1,265 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "field:theme_name",
+ "naming_rule": "By fieldname",
+ "creation": "2026-12-14 10:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "theme_name",
+  "base_mode",
+  "column_break_head",
+  "is_standard",
+  "enabled",
+  "description",
+  "brand_section",
+  "primary_color",
+  "primary_text_color",
+  "column_break_brand",
+  "accent_color",
+  "palette_section",
+  "background_color",
+  "surface_color",
+  "control_bg",
+  "border_color",
+  "column_break_palette",
+  "text_color",
+  "heading_color",
+  "muted_text_color",
+  "sidebar_section",
+  "sidebar_color",
+  "column_break_sidebar",
+  "sidebar_text_color",
+  "style_section",
+  "button_style",
+  "border_radius",
+  "form_style",
+  "column_break_style",
+  "shadow",
+  "font_family",
+  "advanced_section",
+  "custom_css"
+ ],
+ "fields": [
+  {
+   "fieldname": "theme_name",
+   "fieldtype": "Data",
+   "label": "Theme Name",
+   "reqd": 1,
+   "unique": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "base_mode",
+   "fieldtype": "Select",
+   "label": "Base Mode",
+   "options": "Light\nDark",
+   "default": "Light",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "description": "Dark themes switch the user's Frappe mode to Dark when chosen."
+  },
+  {
+   "fieldname": "column_break_head",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "is_standard",
+   "fieldtype": "Check",
+   "label": "Is Standard",
+   "default": "0",
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "description": "Shipped with Premium UI. Cannot be edited: use Duplicate to customise."
+  },
+  {
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "Show in Theme Switcher",
+   "default": "1"
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Small Text",
+   "label": "Description"
+  },
+  {
+   "fieldname": "brand_section",
+   "fieldtype": "Section Break",
+   "label": "Brand Colours"
+  },
+  {
+   "fieldname": "primary_color",
+   "fieldtype": "Color",
+   "label": "Primary Colour",
+   "description": "Buttons, links, focus rings, progress bars."
+  },
+  {
+   "fieldname": "primary_text_color",
+   "fieldtype": "Color",
+   "label": "Text on Primary",
+   "description": "Leave empty to pick white/black automatically."
+  },
+  {
+   "fieldname": "column_break_brand",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "accent_color",
+   "fieldtype": "Color",
+   "label": "Accent Colour",
+   "description": "Second colour used by gradient buttons and highlights."
+  },
+  {
+   "fieldname": "palette_section",
+   "fieldtype": "Section Break",
+   "label": "Palette",
+   "description": "Leave any colour empty to keep Frappe's default for it."
+  },
+  {
+   "fieldname": "background_color",
+   "fieldtype": "Color",
+   "label": "Page Background"
+  },
+  {
+   "fieldname": "surface_color",
+   "fieldtype": "Color",
+   "label": "Surface (cards, forms, dialogs)"
+  },
+  {
+   "fieldname": "control_bg",
+   "fieldtype": "Color",
+   "label": "Input / Control Background"
+  },
+  {
+   "fieldname": "border_color",
+   "fieldtype": "Color",
+   "label": "Border Colour"
+  },
+  {
+   "fieldname": "column_break_palette",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "text_color",
+   "fieldtype": "Color",
+   "label": "Text Colour"
+  },
+  {
+   "fieldname": "heading_color",
+   "fieldtype": "Color",
+   "label": "Heading Colour"
+  },
+  {
+   "fieldname": "muted_text_color",
+   "fieldtype": "Color",
+   "label": "Muted Text Colour"
+  },
+  {
+   "fieldname": "sidebar_section",
+   "fieldtype": "Section Break",
+   "label": "Sidebar"
+  },
+  {
+   "fieldname": "sidebar_color",
+   "fieldtype": "Color",
+   "label": "Sidebar Background"
+  },
+  {
+   "fieldname": "column_break_sidebar",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "sidebar_text_color",
+   "fieldtype": "Color",
+   "label": "Sidebar Text Colour",
+   "description": "Set this when the sidebar background is dark."
+  },
+  {
+   "fieldname": "style_section",
+   "fieldtype": "Section Break",
+   "label": "Style"
+  },
+  {
+   "fieldname": "button_style",
+   "fieldtype": "Select",
+   "label": "Button Style",
+   "options": "Solid\nSoft\nOutline\nGradient\nPill\nFlat\n3D",
+   "default": "Solid"
+  },
+  {
+   "fieldname": "border_radius",
+   "fieldtype": "Select",
+   "label": "Corner Radius",
+   "options": "Default\nSharp\nRounded\nExtra Rounded",
+   "default": "Default"
+  },
+  {
+   "fieldname": "form_style",
+   "fieldtype": "Select",
+   "label": "Form Style",
+   "options": "Cards\nClean\nClassic",
+   "default": "Clean",
+   "description": "Cards: every section is a floating card. Clean: refined flat layout. Classic: Frappe's own form layout."
+  },
+  {
+   "fieldname": "column_break_style",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "shadow",
+   "fieldtype": "Select",
+   "label": "Shadow",
+   "options": "Default\nNone\nSoft\nMedium\nStrong",
+   "default": "Default"
+  },
+  {
+   "fieldname": "font_family",
+   "fieldtype": "Select",
+   "label": "Font",
+   "options": "Inter (Default)\nSystem UI\nRounded",
+   "default": "Inter (Default)"
+  },
+  {
+   "fieldname": "advanced_section",
+   "fieldtype": "Section Break",
+   "label": "Advanced",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "custom_css",
+   "fieldtype": "Code",
+   "label": "Custom CSS",
+   "options": "CSS",
+   "description": "Optional extra CSS loaded only while this theme is active."
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-14 15:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Premium UI",
+ "name": "UI Theme",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "theme_name",
+ "sort_order": "ASC",
+ "states": [],
+ "title_field": "theme_name",
+ "track_changes": 1
+}

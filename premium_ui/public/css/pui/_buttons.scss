@@ -1,0 +1,173 @@
+// Premium buttons. html[data-pui-btn] is set only when "Premium Buttons" is on
+// and the theme defines a primary colour or a non-default style.
+// Frappe's own :active !important rules are left intact.
+
+$p: var(--pui-primary, var(--btn-primary));
+$on: var(--pui-on-primary, var(--neutral));
+$acc: var(--pui-accent, var(--pui-primary, var(--btn-primary)));
+$danger: var(--red-500, #e03636);
+
+// ---------- shared (all styles) ----------
+html[data-pui-on][data-pui-btn] {
+	.btn {
+		transition: background-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease,
+			transform 0.08s ease, filter 0.15s ease;
+		&:focus-visible {
+			outline: none;
+			box-shadow: var(--focus-default);
+		}
+	}
+	.btn:not(.btn-link):not(.icon-btn) {
+		font-weight: var(--weight-medium, 500);
+	}
+
+	.btn.btn-primary {
+		background-color: $p;
+		color: $on;
+		--icon-stroke: currentColor;
+		--icon-fill-bg: #{$p};
+		&:hover,
+		&:focus-visible {
+			background-color: color-mix(in srgb, #{$p} 88%, black);
+			color: $on;
+		}
+	}
+
+	.btn.btn-danger {
+		&:hover,
+		&:focus-visible {
+			background-color: color-mix(in srgb, #{$danger} 88%, black);
+		}
+	}
+
+	.btn.icon-btn.btn-default:hover,
+	.btn.icon-btn.btn-secondary:hover {
+		background-color: var(--btn-default-hover-bg);
+	}
+}
+
+// ---------- Solid ----------
+html[data-pui-on][data-pui-btn="solid"] .btn.btn-primary {
+	box-shadow: 0 1px 2px color-mix(in srgb, #{$p} 35%, transparent);
+	&:hover {
+		box-shadow: 0 3px 8px color-mix(in srgb, #{$p} 30%, transparent);
+	}
+}
+
+// ---------- Soft: tinted background, coloured text ----------
+html[data-pui-on][data-pui-btn="soft"] {
+	.btn.btn-primary {
+		background-color: color-mix(in srgb, #{$p} 14%, transparent);
+		color: $p;
+		&:hover,
+		&:focus-visible {
+			background-color: color-mix(in srgb, #{$p} 22%, transparent);
+			color: $p;
+		}
+	}
+	.btn.btn-danger {
+		background-color: color-mix(in srgb, #{$danger} 13%, transparent);
+		color: $danger;
+		&:hover,
+		&:focus-visible {
+			background-color: color-mix(in srgb, #{$danger} 21%, transparent);
+		}
+	}
+}
+
+// ---------- Outline: transparent with a border ----------
+html[data-pui-on][data-pui-btn="outline"] {
+	.btn.btn-primary {
+		background-color: transparent;
+		color: $p;
+		box-shadow: inset 0 0 0 1px #{$p};
+		&:hover,
+		&:focus-visible {
+			background-color: color-mix(in srgb, #{$p} 9%, transparent);
+			color: $p;
+		}
+	}
+	.btn.btn-default,
+	.btn.btn-secondary {
+		background-color: transparent;
+		box-shadow: inset 0 0 0 1px var(--border-color);
+		&:hover {
+			background-color: var(--fg-hover-color);
+		}
+	}
+	.btn.btn-danger {
+		background-color: transparent;
+		color: $danger;
+		box-shadow: inset 0 0 0 1px #{$danger};
+		&:hover,
+		&:focus-visible {
+			background-color: color-mix(in srgb, #{$danger} 9%, transparent);
+		}
+	}
+}
+
+// ---------- Gradient: primary → accent ----------
+html[data-pui-on][data-pui-btn="gradient"] .btn.btn-primary {
+	background-color: $p;
+	background-image: linear-gradient(135deg, #{$p}, #{$acc});
+	color: $on;
+	box-shadow: 0 2px 8px color-mix(in srgb, #{$p} 30%, transparent);
+	&:hover,
+	&:focus-visible {
+		background-color: $p;
+		filter: brightness(1.07);
+		box-shadow: 0 4px 14px color-mix(in srgb, #{$p} 35%, transparent);
+		color: $on;
+	}
+}
+
+// ---------- Pill: fully rounded ----------
+html[data-pui-on][data-pui-btn="pill"] {
+	.btn:not(.icon-btn):not(.btn-link) {
+		border-radius: var(--border-radius-full, 999px);
+	}
+	.btn:not(.icon-btn):not(.btn-link):not(.btn-xs):not(.btn-md):not(.btn-lg) {
+		padding-inline: 12px;
+	}
+	.btn.btn-primary {
+		box-shadow: 0 1px 3px color-mix(in srgb, #{$p} 30%, transparent);
+	}
+}
+
+// ---------- Flat: no shadows, crisp corners ----------
+html[data-pui-on][data-pui-btn="flat"] .btn {
+	box-shadow: none;
+	border-radius: var(--border-radius-sm);
+}
+
+// ---------- 3D: raised edge, presses down ----------
+html[data-pui-on][data-pui-btn="3d"] {
+	.btn.btn-primary {
+		box-shadow: 0 3px 0 color-mix(in srgb, #{$p} 65%, black);
+		transform: translateY(-1px);
+		&:active {
+			transform: translateY(1px);
+			box-shadow: 0 1px 0 color-mix(in srgb, #{$p} 65%, black) !important;
+		}
+	}
+	.btn.btn-default,
+	.btn.btn-secondary {
+		box-shadow: 0 2px 0 var(--border-color);
+		&:active {
+			transform: translateY(1px);
+		}
+	}
+	.btn.btn-danger {
+		box-shadow: 0 3px 0 color-mix(in srgb, #{$danger} 65%, black);
+		&:active {
+			transform: translateY(1px);
+		}
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html[data-pui-on] .btn {
+		transition: none !important;
+		transform: none !important;
+	}
+}

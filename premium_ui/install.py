@@ -1,0 +1,96 @@
+# Copyright (c) 2026, SciQuire and contributors
+# For license information, please see license.txt
+
+import json
+import os
+
+import frappe
+
+NAVBAR_LABELS = ("Premium Theme", "App Launcher", "My Notes", "Language")
+SUPPORTED_MAJOR = 16
+
+
+def check_frappe_version():
+	major = int(frappe.__version__.split(".")[0])
+	if major != SUPPORTED_MAJOR:
+		frappe.throw(
+			f"Premium UI (this branch) supports Frappe v{SUPPORTED_MAJOR} only. "
+			f"This site runs Frappe {frappe.__version__}. Install the matching version-{major} branch instead."
+		)
+
+
+def before_install():
+	check_frappe_version()
+
+
+def after_install():
+	sync_presets()
+	ensure_settings()
+	sync_navbar()
+
+
+def after_migrate():
+	sync_presets()
+	ensure_settings()
+
+
+def sync_presets():
+	"""Create/refresh the standard themes shipped with the app. Custom themes are never touched."""
+	path = os.path.join(os.path.dirname(__file__), "premium_ui", "theme_presets.json")
+	with open(path) as f:
+		presets = json.load(f)
+
+	frappe.flags.pui_syncing_presets = True
+	try:
+		for p in presets:
+			name = p["theme_name"]
+			if frappe.db.exists("UI Theme", name):
+				doc = frappe.get_doc("UI Theme", name)
+				if not doc.is_standard:
+					continue  # a user's own theme with the same name: leave it alone
+			else:
+				doc = frappe.new_doc("UI Theme")
+			# reset every style field so removed values don't linger
+			for field in (
+				"primary_color", "primary_text_color", "accent_color", "background_color", "surface_color",
+				"control_bg", "border_color", "text_color", "heading_color", "muted_text_color",
+				"sidebar_color", "sidebar_text_color", "custom_css",
+			):
+				doc.set(field, None)
+			doc.update(p)
+			doc.is_standard = 1
+			if doc.is_new():
+				doc.enabled = 1
+			doc.flags.ignore_permissions = True
+			doc.save()
+	finally:
+		frappe.flags.pui_syncing_presets = False
+
+
+def ensure_settings():
+	s = frappe.get_single("Premium UI Settings")
+	if not s.default_theme or not frappe.db.exists("UI Theme", s.default_theme):
+		s.default_theme = "Premium Light"
+		s.flags.ignore_permissions = True
+		s.save()
+
+
+def sync_navbar():
+	"""Adds the 'Premium Theme' item to the user menu (Frappe's standard_navbar_items hook)."""
+	try:
+		from frappe.core.doctype.navbar_settings.navbar_settings import sync_standard_items
+
+		sync_standard_items()
+	except Exception:
+		frappe.log_error(title="Premium UI: navbar sync failed")
+
+
+def before_uninstall():
+	"""Remove our user-menu item so nothing points at code that is going away."""
+	try:
+		ns = frappe.get_single("Navbar Settings")
+		ns.set("settings_dropdown", [d for d in ns.settings_dropdown if not (d.is_standard and d.item_label in NAVBAR_LABELS)])
+		ns.flags.ignore_permissions = True
+		ns.save()
+	except Exception:
+		frappe.log_error(title="Premium UI: navbar cleanup failed")

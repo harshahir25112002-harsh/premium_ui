@@ -1,0 +1,133 @@
+// Premium forms. Scoped to document forms (.std-form-layout) only:
+// dialogs, quick entry, filters and print views keep Frappe's layout.
+//   html[data-pui-form="clean"]  refined flat layout
+//   html[data-pui-form="cards"]  every section is a floating card
+
+$p: var(--pui-primary, var(--text-color));
+
+// ---------- shared polish (Clean + Cards) ----------
+html[data-pui-on][data-pui-form] {
+	// Tabs: brand-coloured active underline
+	.std-form-layout .form-tabs-list .form-tabs .nav-item .nav-link {
+		color: var(--text-muted);
+		transition: color 0.15s ease;
+		&:hover {
+			color: var(--text-color);
+		}
+		&.active {
+			color: $p;
+			font-weight: 600;
+			border-bottom: 2px solid #{$p};
+			padding-bottom: 8px;
+		}
+	}
+
+	// Section headings
+	.std-form-layout .form-section .section-head {
+		font-weight: 600;
+		color: var(--heading-color);
+		letter-spacing: 0.01em;
+		&.collapsible:hover {
+			color: $p;
+		}
+	}
+
+	// Field labels
+	.std-form-layout .frappe-control .control-label {
+		font-weight: 500;
+	}
+
+	// Inputs: soft hover outline, brand focus ring
+	.frappe-control .form-control {
+		transition: box-shadow 0.15s ease, background-color 0.15s ease;
+	}
+	.frappe-control .form-control:not(:focus):not([disabled]):not([readonly]):hover {
+		box-shadow: inset 0 0 0 1px var(--border-color);
+	}
+	.frappe-control .form-control:focus {
+		background-color: var(--fg-color);
+		box-shadow: inset 0 0 0 1px #{$p}, var(--focus-default);
+	}
+
+	// Child tables
+	.std-form-layout .form-grid {
+		border-radius: var(--border-radius-lg);
+		background-color: var(--fg-color);
+		.grid-heading-row {
+			background-color: var(--subtle-accent);
+			color: var(--text-muted);
+			font-weight: 500;
+		}
+		.grid-body .grid-row:not(.grid-row-open) > .data-row:hover {
+			background-color: color-mix(in srgb, #{$p} 4%, transparent);
+		}
+	}
+}
+
+// ---------- Clean ----------
+html[data-pui-on][data-pui-form="clean"] {
+	.std-form-layout .form-section.card-section,
+	.std-form-layout .form-dashboard-section {
+		border-bottom-color: color-mix(in srgb, var(--border-color) 70%, transparent);
+	}
+}
+
+// ---------- Cards ----------
+html[data-pui-on][data-pui-form="cards"] {
+	$card-gap: 12px;
+
+	.std-form-layout > .form-layout > .form-page {
+		background-color: transparent;
+		padding: $card-gap $card-gap 0;
+	}
+
+	.std-form-layout .form-tabs-list {
+		background-color: var(--card-bg);
+		border: 1px solid var(--border-color);
+		border-radius: var(--border-radius-lg);
+		box-shadow: var(--pui-shadow, none);
+		margin-bottom: $card-gap;
+		.form-tabs .nav-item .nav-link {
+			background-color: transparent;
+		}
+	}
+	.std-form-layout .form-tab-content {
+		margin-top: 0;
+	}
+
+	.std-form-layout .form-tab-content .form-section.card-section:not(.empty-section),
+	.std-form-layout .form-dashboard .form-dashboard-section:not(.empty-section) {
+		background-color: var(--card-bg);
+		border: 1px solid var(--border-color);
+		border-radius: var(--border-radius-lg);
+		box-shadow: var(--pui-shadow, none);
+		margin-bottom: $card-gap;
+	}
+
+	// A section with "hide border" belongs to the section above: join them into one card
+	.std-form-layout .form-tab-content .form-section.card-section:not(.empty-section):has(+ .form-section.card-section.hide-border:not(.empty-section)) {
+		border-bottom: 0;
+		border-end-start-radius: 0;
+		border-end-end-radius: 0;
+		margin-bottom: 0;
+	}
+	.std-form-layout .form-tab-content .form-section.card-section.hide-border:not(.empty-section) {
+		border-top: 0;
+		border-start-start-radius: 0;
+		border-start-end-radius: 0;
+	}
+}
+
+// Smaller screens: tighter cards
+@media (max-width: 767px) {
+	html[data-pui-on][data-pui-form="cards"] .std-form-layout .form-tab-content .form-section.card-section:not(.empty-section) {
+		border-radius: var(--border-radius-md);
+		margin-bottom: 8px;
+	}
+}
+
+@media print {
+	html[data-pui-on] .std-form-layout .form-section {
+		box-shadow: none !important;
+	}
+}

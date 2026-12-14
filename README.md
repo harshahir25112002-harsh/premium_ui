@@ -1,33 +1,33 @@
-### Premium UI
+# Premium UI
 
-Premium theme and UI customisation for Frappe v16
+Premium theme and UI customisation for **Frappe / ERPNext v16** (this branch is locked to v16: `frappe >=16,<17`).
 
-### Installation
+## Features
+| Feature | Where |
+|---|---|
+| 10 standard themes (light + dark) and unlimited custom themes | User menu → **Premium Theme**, **UI Theme** list |
+| Button styles: Solid, Soft, Outline, Gradient, Pill, Flat, 3D | per theme |
+| Form styles: Cards, Clean, Classic | per theme |
+| Corner radius, shadow, font, density (Comfortable / Compact / Spacious) | per theme / per user |
+| Advanced list view (card container, hover, polished pills) | all List views |
+| Grid (card) view with List / Grid toggle, remembered per DocType | grid icon in the list toolbar |
+| App Launcher (all apps & workspaces, searchable) | User menu → **App Launcher** |
+| Sticky Notes (private, colour-coded, can be linked to a document) | User menu → **My Notes** |
+| Language switcher, RTL handled automatically | User menu → **Language** |
+| Theme Studio: live preview, save, export / import JSON | `/app/theme-studio` (System Manager) |
+| Admin: default theme, allow user choice, lock theme for everyone | **Premium UI Settings** |
 
-You can install this app using the [bench](https://github.com/frappe/bench) CLI:
+Every feature has its own switch in **Premium UI Settings → Features**.
 
+## Safety
+- No other app is modified; only Frappe CSS variables, Frappe hooks and `pui-` classes are used.
+- Grid view restyles Frappe's own list rows: selection, bulk actions, filters, sorting and paging stay Frappe's.
+- Master switch in Premium UI Settings. `?pui_safe=1` on any desk URL loads plain Frappe in that tab (`?pui_safe=0` to leave).
+- Uninstalling removes the user-menu items and returns the desk to stock Frappe.
+
+## Install
 ```bash
-cd $PATH_TO_YOUR_BENCH
-bench get-app $URL_OF_THIS_REPO --branch version-16
-bench install-app premium_ui
+bench get-app <repo> --branch version-16
+bench --site <site> install-app premium_ui
+bench build --app premium_ui   # needs Node 24+
 ```
-
-### Contributing
-
-This app uses `pre-commit` for code formatting and linting. Please [install pre-commit](https://pre-commit.com/#installation) and enable it for this repository:
-
-```bash
-cd apps/premium_ui
-pre-commit install
-```
-
-Pre-commit is configured to use the following tools for checking and formatting your code:
-
-- ruff
-- eslint
-- prettier
-- pyupgrade
-
-### License
-
-mit

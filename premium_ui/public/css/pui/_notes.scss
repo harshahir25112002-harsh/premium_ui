@@ -1,0 +1,150 @@
+$note-colors: (
+	"yellow": #facc15,
+	"green": #22c55e,
+	"blue": #3b82f6,
+	"pink": #ec4899,
+	"purple": #8b5cf6,
+	"gray": #94a3b8,
+);
+
+.pui-notes-panel {
+	position: fixed;
+	inset-block: 0;
+	inset-inline-end: 0;
+	width: min(360px, 100vw);
+	z-index: 1030;
+	display: flex;
+	flex-direction: column;
+	background-color: var(--card-bg);
+	border-inline-start: 1px solid var(--border-color);
+	box-shadow: var(--shadow-xl, 0 10px 30px rgba(0, 0, 0, 0.15));
+	animation: pui-fade-in 0.15s ease;
+}
+
+.pui-notes-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 12px 14px;
+	border-bottom: 1px solid var(--border-color);
+}
+.pui-notes-title {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-weight: 600;
+	color: var(--heading-color);
+}
+.pui-notes-toolbar {
+	display: flex;
+	gap: 8px;
+	padding: 10px 14px;
+}
+.pui-notes-body {
+	flex: 1;
+	overflow-y: auto;
+	padding: 4px 14px 20px;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	.pui-section-title {
+		font-size: var(--text-sm, 12px);
+		font-weight: 600;
+		color: var(--text-muted);
+		text-transform: uppercase;
+		letter-spacing: 0.04em;
+		margin-top: 6px;
+	}
+}
+
+.pui-note {
+	border-radius: var(--border-radius-md, 10px);
+	padding: 10px;
+	box-shadow: var(--shadow-sm);
+	.pui-note-text {
+		width: 100%;
+		border: 0;
+		background: transparent;
+		resize: vertical;
+		color: var(--text-color);
+		outline: none;
+		font-size: var(--text-base, 13px);
+	}
+	.pui-note-foot {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		margin-top: 4px;
+	}
+	.pui-note-colors {
+		display: flex;
+		gap: 4px;
+	}
+	.pui-note-actions {
+		display: flex;
+		gap: 4px;
+		.btn {
+			background: transparent;
+		}
+		.pui-note-pin.active {
+			color: var(--pui-primary, var(--text-color));
+			--icon-stroke: currentColor;
+		}
+	}
+	.pui-note-ref {
+		display: inline-block;
+		margin-top: 6px;
+		font-size: var(--text-xs, 11px);
+		color: var(--text-muted);
+	}
+}
+
+.pui-dot {
+	width: 14px;
+	height: 14px;
+	border-radius: 50%;
+	border: 2px solid transparent;
+	padding: 0;
+	cursor: pointer;
+	&.active {
+		border-color: var(--text-color);
+	}
+}
+
+@each $name, $c in $note-colors {
+	.pui-note.pui-note-#{$name} {
+		background-color: color-mix(in srgb, #{$c} 22%, var(--card-bg));
+	}
+	.pui-dot.pui-note-#{$name} {
+		background-color: $c;
+	}
+}
+
+// Language picker
+.pui-lang-list {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+	gap: 6px;
+	max-height: 55vh;
+	overflow-y: auto;
+}
+.pui-lang {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: 8px 10px;
+	border: 1px solid var(--border-color);
+	border-radius: var(--border-radius);
+	background: var(--card-bg);
+	color: var(--text-color);
+	cursor: pointer;
+	text-align: start;
+	&:hover {
+		background-color: var(--fg-hover-color);
+	}
+	&.active {
+		border-color: var(--pui-primary, var(--text-color));
+		box-shadow: 0 0 0 1px var(--pui-primary, var(--text-color));
+		font-weight: 600;
+	}
+}
