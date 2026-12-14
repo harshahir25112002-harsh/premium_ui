@@ -38,6 +38,7 @@
   "column_break_style",
   "shadow",
   "font_family",
+  "surface_effect",
   "advanced_section",
   "custom_css"
  ],
@@ -224,6 +225,14 @@
    "default": "Inter (Default)"
   },
   {
+   "fieldname": "surface_effect",
+   "fieldtype": "Select",
+   "label": "Surface Effect",
+   "options": "None\nGlass",
+   "default": "None",
+   "description": "Glass: frosted, see-through panels on a soft colour gradient."
+  },
+  {
    "fieldname": "advanced_section",
    "fieldtype": "Section Break",
    "label": "Advanced",
@@ -238,7 +247,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-14 15:00:00.000000",
+ "modified": "2026-12-14 17:24:57.617856",
  "modified_by": "Administrator",
  "module": "Premium UI",
  "name": "UI Theme",

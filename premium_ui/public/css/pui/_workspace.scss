@@ -1,0 +1,339 @@
+// Modern dashboards (workspace + dashboard pages).
+// Targets Frappe's widget types, not individual cards, so every number card,
+// link card and chart, including ones created later, picks this up automatically.
+
+html[data-pui-on][data-pui-workspace] {
+	--pui-ws-p: var(--pui-primary, var(--primary));
+	--pui-ws-a: var(--pui-accent, var(--pui-ws-p));
+
+	// ---------- shared card frame ----------
+	.widget.number-widget-box,
+	.widget.links-widget-box,
+	.widget.dashboard-widget-box,
+	.widget.quick-list-widget-box,
+	.widget.shortcut-widget-box {
+		--w-c: var(--pui-ws-p);
+		border-radius: 18px;
+		transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+	}
+	// keep the title next to the icon (Frappe spreads head items apart)
+	.widget.number-widget-box,
+	.widget.links-widget-box {
+		.widget-head {
+			justify-content: flex-start;
+		}
+		.widget-label {
+			flex: 1 1 auto;
+			min-width: 0;
+			text-align: start;
+		}
+		.widget-title {
+			justify-content: flex-start;
+		}
+		.widget-control {
+			margin-inline-start: auto;
+		}
+	}
+	.widget .pui-w-ic {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		flex: 0 0 auto;
+		width: 34px;
+		height: 34px;
+		margin-inline-end: 10px;
+		border-radius: 11px;
+		svg {
+			margin: 0;
+			width: 17px;
+			height: 17px;
+		}
+	}
+
+	// ---------- number cards ----------
+	.widget.number-widget-box {
+		position: relative;
+		overflow: hidden;
+		min-height: 120px;
+		padding: 16px 18px;
+		&::before {
+			content: "";
+			position: absolute;
+			inset: 0 0 auto 0;
+			height: 3px;
+			background: linear-gradient(90deg, var(--w-c), color-mix(in srgb, var(--w-c) 35%, transparent));
+		}
+		&::after {
+			content: "";
+			position: absolute;
+			top: -50px;
+			inset-inline-end: -40px;
+			width: 150px;
+			height: 150px;
+			border-radius: 50%;
+			pointer-events: none;
+			background: radial-gradient(closest-side, color-mix(in srgb, var(--w-c) 16%, transparent), transparent);
+		}
+		> * {
+			position: relative;
+			z-index: 1;
+		}
+		.widget-head {
+			align-items: center;
+		}
+		.pui-w-ic {
+			color: #fff;
+			background: linear-gradient(135deg, var(--w-c), color-mix(in srgb, var(--w-c) 70%, #000));
+			box-shadow: 0 8px 16px -8px var(--w-c), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+			svg {
+				stroke: #fff;
+			}
+		}
+		.widget-title {
+			font-size: 11.5px;
+			font-weight: 600;
+			letter-spacing: 0.05em;
+			text-transform: uppercase;
+			color: var(--text-muted);
+		}
+		.widget-content .number {
+			margin-top: 12px;
+			font-size: 30px;
+			font-weight: 700;
+			line-height: 1.15;
+			letter-spacing: -0.02em;
+			color: var(--heading-color);
+			font-variant-numeric: tabular-nums;
+		}
+		.card-stats {
+			margin-top: 8px;
+		}
+		.percentage-stat-area {
+			display: inline-flex;
+			align-items: center;
+			gap: 4px;
+			padding: 3px 9px;
+			border-radius: 999px;
+			font-size: 12px;
+			font-weight: 600;
+		}
+		.green-stat .percentage-stat-area {
+			color: #059669;
+			background: color-mix(in srgb, #10b981 13%, transparent);
+		}
+		.red-stat .percentage-stat-area {
+			color: #dc2626;
+			background: color-mix(in srgb, #ef4444 12%, transparent);
+		}
+		.grey-stat .percentage-stat-area {
+			color: var(--text-muted);
+			background: color-mix(in srgb, var(--text-color) 6%, transparent);
+		}
+		&:hover {
+			transform: translateY(-3px);
+			border-color: color-mix(in srgb, var(--w-c) 40%, var(--border-color));
+			box-shadow: 0 18px 36px -22px color-mix(in srgb, var(--w-c) 70%, transparent);
+		}
+	}
+
+	// ---------- link cards (Masters & Reports) ----------
+	.widget.links-widget-box {
+		padding: 18px;
+		.widget-head {
+			align-items: center;
+			margin-bottom: 10px;
+			padding-bottom: 12px;
+			border-bottom: 1px dashed color-mix(in srgb, var(--border-color) 90%, transparent);
+		}
+		.pui-w-ic {
+			background: color-mix(in srgb, var(--w-c) 13%, transparent);
+			svg {
+				stroke: var(--w-c);
+			}
+		}
+		.widget-title {
+			font-size: 15px;
+			font-weight: 700;
+			color: var(--heading-color);
+		}
+		.widget-body {
+			gap: 2px;
+		}
+		.link-item {
+			display: flex;
+			align-items: center;
+			margin: 0 -10px;
+			padding: 6px 10px;
+			border-radius: 10px;
+			color: var(--text-color);
+			transition: background-color 0.18s ease, color 0.18s ease, padding 0.18s ease;
+			.link-content {
+				display: inline-flex;
+				align-items: center;
+			}
+			.link-text::before {
+				content: "";
+				display: inline-block;
+				width: 6px;
+				height: 6px;
+				margin-inline-end: 10px;
+				vertical-align: middle;
+				border-radius: 50%;
+				background: color-mix(in srgb, var(--w-c) 55%, transparent);
+				transition: transform 0.18s ease, background-color 0.18s ease;
+			}
+			svg {
+				opacity: 0.35;
+				transition: opacity 0.18s ease, transform 0.18s ease;
+			}
+			&:hover,
+			&:focus-visible {
+				outline: none;
+				text-decoration: none;
+				color: var(--w-c);
+				background: color-mix(in srgb, var(--w-c) 9%, transparent);
+				.link-text::before {
+					background: var(--w-c);
+					transform: scale(1.3);
+				}
+				svg {
+					opacity: 1;
+					stroke: var(--w-c);
+					transform: translate(2px, -2px);
+				}
+			}
+		}
+		&:hover {
+			border-color: color-mix(in srgb, var(--w-c) 35%, var(--border-color));
+			box-shadow: 0 16px 34px -24px color-mix(in srgb, var(--w-c) 65%, transparent);
+		}
+	}
+
+	// ---------- charts ----------
+	.widget.dashboard-widget-box {
+		padding: 18px 18px 10px;
+		.widget-title {
+			font-size: 15px;
+			font-weight: 700;
+			color: var(--heading-color);
+		}
+		.widget-subtitle {
+			font-size: 11.5px;
+		}
+		.chart-actions .btn,
+		.filter-chart {
+			border-radius: 10px;
+		}
+		&:hover {
+			box-shadow: 0 18px 40px -26px rgba(16, 24, 40, 0.35);
+		}
+	}
+	.frappe-chart {
+		// colours come from the theme via chart_theme.js (all chart types)
+		rect.bar {
+			rx: 6px;
+			ry: 6px;
+			opacity: 0.92;
+			transition: opacity 0.2s ease;
+			&:hover {
+				opacity: 1;
+			}
+		}
+		.line-graph-path {
+			stroke-width: 2.5px;
+			stroke-linecap: round;
+			stroke-linejoin: round;
+		}
+		.pie-path,
+		.donut-path {
+			stroke: var(--card-bg, var(--fg-color));
+			stroke-width: 2px;
+		}
+		// axes and grid
+		.axis text,
+		.chart-label {
+			fill: var(--text-muted);
+			font-size: 11px;
+		}
+		.y.axis line,
+		.y-axis line {
+			stroke: color-mix(in srgb, var(--border-color) 80%, transparent);
+			stroke-dasharray: 3 4;
+		}
+	}
+	// heatmap legend squares match the themed heatmap
+	.heatmap-legend .legend-colors li {
+		@each $i, $t in (1: 6%, 2: 30%, 3: 55%, 4: 80%, 5: 100%) {
+			&:nth-child(#{$i}) {
+				background-color: color-mix(in srgb, var(--pui-ws-p) #{$t}, var(--card-bg, var(--fg-color))) !important;
+			}
+		}
+	}
+	.graph-svg-tip {
+		padding: 10px 14px;
+		border-radius: 12px;
+		color: var(--text-color);
+		background: var(--popover-bg, var(--card-bg));
+		border: 1px solid var(--border-color);
+		box-shadow: 0 16px 36px -16px rgba(16, 24, 40, 0.45);
+		.title {
+			font-weight: 600;
+			color: var(--heading-color);
+		}
+		.svg-pointer {
+			display: none;
+		}
+	}
+
+	// ---------- shortcuts & quick lists ----------
+	.widget.shortcut-widget-box:hover {
+		transform: translateY(-2px);
+		border-color: color-mix(in srgb, var(--pui-ws-p) 35%, var(--border-color));
+		box-shadow: 0 14px 30px -20px color-mix(in srgb, var(--pui-ws-p) 60%, transparent);
+	}
+
+	// ---------- section headings ----------
+	.ce-header .h4 {
+		display: inline-flex;
+		align-items: center;
+		gap: 10px;
+		font-size: 18px;
+		color: var(--heading-color);
+		b {
+			color: var(--heading-color);
+		}
+		&::before {
+			content: "";
+			flex: 0 0 auto;
+			width: 4px;
+			height: 18px;
+			border-radius: 4px;
+			background: linear-gradient(var(--pui-ws-p), var(--pui-ws-a));
+		}
+	}
+}
+
+// ---------- motion: bars grow, lines fade in ----------
+@keyframes pui-bar-grow {
+	from {
+		transform: scaleY(0);
+	}
+}
+@media (prefers-reduced-motion: no-preference) {
+	html[data-pui-on][data-pui-workspace][data-pui-motion] .frappe-chart {
+		rect.bar {
+			transform-box: fill-box;
+			transform-origin: 50% 100%;
+			animation: pui-bar-grow 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+		}
+		@for $i from 1 through 24 {
+			rect.bar:nth-child(#{$i}) {
+				animation-delay: #{$i * 0.035}s;
+			}
+		}
+		.line-graph-path,
+		.region-fill {
+			animation: pui-fade 0.8s ease-out backwards;
+		}
+	}
+}

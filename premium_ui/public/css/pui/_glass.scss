@@ -1,0 +1,113 @@
+// Glass surface effect (themes with Surface Effect = Glass).
+// Translucent panels over a soft gradient made from the theme's own colours.
+// Blur is used only on the sidebar panel and sticky headers; dialogs and
+// dropdown menus stay solid so text is always readable.
+
+html[data-pui-on][data-pui-effect="glass"] {
+	--pui-glass: color-mix(in srgb, var(--card-bg) 66%, transparent);
+	--pui-glass-strong: color-mix(in srgb, var(--card-bg) 82%, transparent);
+	--pui-glass-line: color-mix(in srgb, #ffffff 70%, transparent);
+	--pui-glass-edge: color-mix(in srgb, var(--border-color) 70%, transparent);
+	--pui-glass-blur: blur(20px) saturate(170%);
+	--pui-glow-a: 30%;
+	--pui-glow-b: 24%;
+	--pui-glow-c: 18%;
+
+	&[data-theme="dark"] {
+		--pui-glass: color-mix(in srgb, var(--card-bg) 52%, transparent);
+		--pui-glass-strong: color-mix(in srgb, var(--card-bg) 74%, transparent);
+		--pui-glass-line: rgba(255, 255, 255, 0.07);
+		--pui-glass-edge: rgba(255, 255, 255, 0.09);
+		--pui-glow-a: 42%;
+		--pui-glow-b: 30%;
+		--pui-glow-c: 26%;
+	}
+
+	body {
+		background: radial-gradient(
+				1100px 700px at 6% -12%,
+				color-mix(in srgb, var(--pui-primary, var(--primary)) var(--pui-glow-a), transparent),
+				transparent 62%
+			),
+			radial-gradient(
+				900px 620px at 102% 4%,
+				color-mix(in srgb, var(--pui-accent, var(--primary)) var(--pui-glow-b), transparent),
+				transparent 60%
+			),
+			radial-gradient(
+				1000px 760px at 58% 118%,
+				color-mix(in srgb, var(--pui-primary, var(--primary)) var(--pui-glow-c), transparent),
+				transparent 62%
+			),
+			var(--bg-color);
+		background-attachment: fixed;
+	}
+
+	.page-container,
+	.layout-main-section,
+	.desktop-container,
+	.widget.spacer {
+		background: transparent;
+	}
+
+	// sticky headers: frosted
+	.page-head,
+	.desktop-navbar {
+		background: color-mix(in srgb, var(--bg-color) 55%, transparent);
+		backdrop-filter: var(--pui-glass-blur);
+		-webkit-backdrop-filter: var(--pui-glass-blur);
+		border-bottom: 1px solid var(--pui-glass-edge);
+	}
+
+	// sidebar panel
+	&[data-pui-sidebar="modern"] .body-sidebar::before {
+		background: var(--pui-glass);
+		backdrop-filter: var(--pui-glass-blur);
+		-webkit-backdrop-filter: var(--pui-glass-blur);
+		border-color: var(--pui-glass-edge);
+		box-shadow: inset 0 1px 0 var(--pui-glass-line), 0 18px 40px -18px rgba(8, 12, 30, 0.35);
+	}
+	&:not([data-pui-sidebar="modern"]) .body-sidebar {
+		background: var(--pui-glass);
+		border-right-color: var(--pui-glass-edge);
+	}
+
+	// cards: translucent (no blur, so menus inside them are never clipped or overlapped)
+	.widget:not(.spacer),
+	.frappe-card,
+	.form-section.card-section,
+	.form-tabs-list,
+	.form-dashboard-section,
+	.form-message,
+	.page-form,
+	.list-sidebar .sidebar-section,
+	.new-timeline .timeline-content.frappe-card {
+		background-color: var(--pui-glass) !important;
+		border-color: var(--pui-glass-edge) !important;
+		box-shadow: inset 0 1px 0 var(--pui-glass-line), 0 10px 30px -18px rgba(8, 12, 30, 0.3);
+	}
+	// lists: a more solid glass, because the right column is sticky over scrolled content
+	.frappe-list {
+		background-color: var(--pui-glass-strong) !important;
+		border-color: var(--pui-glass-edge) !important;
+		box-shadow: inset 0 1px 0 var(--pui-glass-line), 0 10px 30px -18px rgba(8, 12, 30, 0.3);
+	}
+	&[data-pui-list] .list-view .frappe-list .level-right {
+		background: var(--card-bg);
+	}
+	.list-row-head,
+	.list-row-container:first-child .list-row-head {
+		background: transparent;
+	}
+
+
+	// menus & dialogs: solid, softer frame
+	.dropdown-menu,
+	.frappe-menu,
+	.sidebar-header-menu,
+	.modal-content,
+	.popover {
+		border-color: var(--pui-glass-edge);
+		box-shadow: 0 24px 48px -20px rgba(8, 12, 30, 0.45), 0 2px 6px rgba(8, 12, 30, 0.08);
+	}
+}

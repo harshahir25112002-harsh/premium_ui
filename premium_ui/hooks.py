@@ -11,6 +11,14 @@ required_apps = ["frappe"]
 app_include_css = ["premium_ui.bundle.css"]
 app_include_js = ["premium_ui.bundle.js"]
 
+# Login page styling (scoped to body.pui-login, added only when enabled)
+web_include_css = ["premium_ui_web.bundle.css"]
+web_include_js = ["premium_ui_web.bundle.js"]
+
+# login captcha (checked before the password; off with the setting)
+before_login = ["premium_ui.captcha.validate_login"]
+update_website_context = ["premium_ui.website.update_website_context"]
+
 # Theme state is delivered with boot so it applies before the desk renders
 extend_bootinfo = "premium_ui.api.extend_bootinfo"
 

@@ -5,4 +5,9 @@
 [post_model_sync]
 premium_ui.patches.v0_2.enable_premium_features
 premium_ui.patches.v0_3.enable_v03_features
+premium_ui.patches.v0_4.enable_desk_experience
+premium_ui.patches.v0_5.enable_modern_desktop
+premium_ui.patches.v0_6.enable_home_and_login
+premium_ui.patches.v0_7.enable_modern_workspace
 # Patches added in this section will be executed after doctypes are migrated
+premium_ui.patches.v0_8.enable_login_captcha

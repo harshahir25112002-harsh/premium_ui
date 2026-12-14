@@ -26,6 +26,7 @@ def before_install():
 def after_install():
 	sync_presets()
 	ensure_settings()
+	add_default_quick_actions()
 	sync_navbar()
 
 
@@ -57,6 +58,7 @@ def sync_presets():
 				"sidebar_color", "sidebar_text_color", "custom_css",
 			):
 				doc.set(field, None)
+			doc.surface_effect = "None"
 			doc.update(p)
 			doc.is_standard = 1
 			if doc.is_new():
@@ -73,6 +75,28 @@ def ensure_settings():
 		s.default_theme = "Premium Light"
 		s.flags.ignore_permissions = True
 		s.save()
+
+
+DEFAULT_QUICK_ACTIONS = (
+	("New Sales Invoice", "New Document", "Sales Invoice", "file-plus", "Blue"),
+	("New Payment", "New Document", "Payment Entry", "wallet", "Green"),
+	("New Customer", "New Document", "Customer", "user-plus", "Purple"),
+	("New Item", "New Document", "Item", "package-plus", "Orange"),
+	("Notifications", "Open List", "Notification Log", "bell", "Pink"),
+)
+
+
+def add_default_quick_actions():
+	"""Fill the Quick Actions table once, only with doctypes this site actually has."""
+	s = frappe.get_single("Premium UI Settings")
+	if s.get("quick_actions"):
+		return
+	for label, action_type, doctype, icon, color in DEFAULT_QUICK_ACTIONS:
+		if frappe.db.exists("DocType", doctype):
+			s.append("quick_actions", {"label": label, "action_type": action_type,
+				"document_type": doctype, "icon": icon, "color": color})
+	s.flags.ignore_permissions = True
+	s.save()
 
 
 def sync_navbar():

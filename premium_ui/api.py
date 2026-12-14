@@ -10,7 +10,7 @@ THEME_FIELDS = [
 	"name", "theme_name", "base_mode", "is_standard", "description", "primary_color", "primary_text_color",
 	"accent_color", "background_color", "surface_color", "control_bg", "border_color", "text_color",
 	"heading_color", "muted_text_color", "sidebar_color", "sidebar_text_color", "button_style",
-	"border_radius", "shadow", "font_family", "form_style", "custom_css",
+	"border_radius", "shadow", "font_family", "form_style", "surface_effect", "custom_css",
 ]
 
 
@@ -34,6 +34,30 @@ def _theme_row(name):
 		return None
 	rows = frappe.get_all("UI Theme", filters={"name": name}, fields=THEME_FIELDS, limit=1)
 	return rows[0] if rows else None
+
+
+def _quick_actions(s):
+	"""Quick actions the current user may use. Unknown doctypes and missing permissions are dropped."""
+	if not s.get("enable_quick_actions"):
+		return []
+	out = []
+	for row in s.get("quick_actions") or []:
+		item = {"label": row.label, "type": row.action_type, "icon": row.icon or "zap", "color": (row.color or "Blue").lower()}
+		if row.action_type == "Open Route":
+			route = (row.route or "").strip()
+			if not route.startswith("/"):
+				continue
+			item["route"] = route
+		else:
+			dt = row.document_type
+			if not dt or not frappe.db.exists("DocType", dt):
+				continue
+			ptype = "create" if row.action_type == "New Document" else "read"
+			if not frappe.has_permission(dt, ptype):
+				continue
+			item["doctype"] = dt
+		out.append(item)
+	return out
 
 
 def resolve_for_user(user=None):
@@ -64,7 +88,14 @@ def resolve_for_user(user=None):
 			app_launcher=bool(s.enable_app_launcher),
 			sticky_notes=bool(s.enable_sticky_notes),
 			language_switcher=bool(s.enable_language_switcher),
+			modern_sidebar=bool(s.get("enable_modern_sidebar")),
+			modern_desktop=bool(s.get("enable_modern_desktop")),
+			modern_workspace=bool(s.get("enable_modern_workspace")),
+			skeletons=bool(s.get("enable_skeletons")),
+			motion=bool(s.get("enable_motion")),
+			quick_actions=bool(s.get("enable_quick_actions")),
 		),
+		quick_actions=_quick_actions(s),
 		theme=build_payload(row) if row else None,
 	)
 

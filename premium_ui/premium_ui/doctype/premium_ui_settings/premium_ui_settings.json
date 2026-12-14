@@ -22,7 +22,23 @@
   "enable_app_launcher",
   "column_break_features_2",
   "enable_sticky_notes",
-  "enable_language_switcher"
+  "enable_language_switcher",
+  "desk_section",
+  "enable_modern_sidebar",
+  "enable_modern_desktop",
+  "enable_modern_workspace",
+  "enable_motion",
+  "enable_skeletons",
+  "column_break_desk",
+  "enable_quick_actions",
+  "quick_actions_section",
+  "quick_actions",
+  "login_section",
+  "enable_login_page",
+  "enable_login_captcha",
+  "column_break_login",
+  "login_style",
+  "login_tagline"
  ],
  "fields": [
   {
@@ -140,11 +156,113 @@
    "label": "Language Switcher",
    "default": "1",
    "description": "Users change their language from the user menu. RTL languages switch the layout automatically."
+  },
+  {
+   "fieldname": "desk_section",
+   "fieldtype": "Section Break",
+   "label": "Desk Experience",
+   "description": "Modern sidebar: floating panel, collapsed icon dock (Ctrl+/ toggles), sliding active highlight."
+  },
+  {
+   "fieldname": "enable_modern_sidebar",
+   "fieldtype": "Check",
+   "label": "Modern Sidebar",
+   "default": "1"
+  },
+  {
+   "fieldname": "enable_modern_desktop",
+   "fieldtype": "Check",
+   "label": "Modern Desktop",
+   "default": "1",
+   "description": "Home page with greeting, live clock, Today numbers, Recently Opened and glowing app cards."
+  },
+  {
+   "fieldname": "enable_modern_workspace",
+   "fieldtype": "Check",
+   "label": "Modern Dashboards",
+   "default": "1",
+   "description": "Workspace and dashboard pages: number cards and link cards with coloured icons, theme-coloured charts that grow in, polished headings. Applies to every card and chart automatically, including new ones."
+  },
+  {
+   "fieldname": "enable_motion",
+   "fieldtype": "Check",
+   "label": "Smooth Animations",
+   "default": "1",
+   "description": "Soft page/card transitions and numbers that count up on dashboards. Users with 'reduce motion' set in their system never see them."
+  },
+  {
+   "fieldname": "enable_skeletons",
+   "fieldtype": "Check",
+   "label": "Loading Skeletons",
+   "default": "1",
+   "description": "Soft shimmering placeholders instead of 'Loading...' text while cards, charts and lists load."
+  },
+  {
+   "fieldname": "column_break_desk",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "enable_quick_actions",
+   "fieldtype": "Check",
+   "label": "Quick Actions",
+   "default": "1",
+   "description": "A lightning button in the sidebar that pops out the shortcuts below. Users only see actions they have permission for."
+  },
+  {
+   "fieldname": "quick_actions_section",
+   "fieldtype": "Section Break",
+   "label": "Quick Actions",
+   "depends_on": "enable_quick_actions"
+  },
+  {
+   "fieldname": "quick_actions",
+   "fieldtype": "Table",
+   "label": "Quick Actions",
+   "options": "UI Quick Action"
+  },
+  {
+   "fieldname": "login_section",
+   "fieldtype": "Section Break",
+   "label": "Login Page",
+   "collapsible": 0
+  },
+  {
+   "fieldname": "enable_login_page",
+   "fieldtype": "Check",
+   "label": "Modern Login Page",
+   "default": "1",
+   "description": "Glass login card on an animated gradient in your default theme's colours. Login itself works exactly as before."
+  },
+  {
+   "fieldname": "enable_login_captcha",
+   "fieldtype": "Check",
+   "label": "Captcha on Login",
+   "default": "1",
+   "description": "Users must type a picture code to log in with a password. Checked on the server. Note: scripts or apps that log in with username and password through the API will also need it; API keys and tokens are not affected."
+  },
+  {
+   "fieldname": "column_break_login",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "login_style",
+   "fieldtype": "Select",
+   "label": "Login Style",
+   "options": "Light\nDark",
+   "default": "Light",
+   "depends_on": "enable_login_page"
+  },
+  {
+   "fieldname": "login_tagline",
+   "fieldtype": "Data",
+   "label": "Login Tagline",
+   "depends_on": "enable_login_page",
+   "description": "Optional line under the title, e.g. 'Your business, beautifully organised.'"
   }
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-12-14 18:00:00.000000",
+ "modified": "2026-12-14 18:25:54.864790",
  "modified_by": "Administrator",
  "module": "Premium UI",
  "name": "Premium UI Settings",

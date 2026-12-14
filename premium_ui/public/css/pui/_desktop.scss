@@ -1,0 +1,555 @@
+// Modern Desktop (home page): greeting header + app cards tinted by each icon's colour.
+// Only top-level app icons are restyled (not folder thumbnails or the folder dialog),
+// so Frappe's paging, folders and Edit Layout keep working as before.
+
+html[data-pui-on][data-pui-desktop] #page-desktop {
+	--pui-desk-c: var(--pui-primary, var(--primary));
+
+	.desktop-wrapper {
+		position: relative;
+		min-height: 100vh;
+		isolation: isolate;
+	}
+	// soft colour light behind the page (all themes; glass themes add their own gradient)
+	.desktop-wrapper::before {
+		content: "";
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		pointer-events: none;
+		background: radial-gradient(
+				700px 380px at 18% 0%,
+				color-mix(in srgb, var(--pui-desk-c) 14%, transparent),
+				transparent 70%
+			),
+			radial-gradient(
+				600px 360px at 88% 6%,
+				color-mix(in srgb, var(--pui-accent, var(--pui-desk-c)) 12%, transparent),
+				transparent 70%
+			);
+	}
+
+	.desktop-navbar {
+		background: color-mix(in srgb, var(--bg-color) 60%, transparent);
+		backdrop-filter: blur(16px) saturate(160%);
+		-webkit-backdrop-filter: blur(16px) saturate(160%);
+		border-bottom: 1px solid color-mix(in srgb, var(--border-color) 70%, transparent);
+	}
+
+	// ---- greeting header ----
+	.pui-desk-hero {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 18px;
+		max-width: 980px;
+		margin: 32px auto 0;
+		padding: 0 20px;
+		text-align: center;
+	}
+	.pui-desk-meta {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: center;
+		gap: 8px;
+		margin-bottom: 12px;
+	}
+	.pui-desk-date,
+	.pui-desk-clock {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		height: 28px;
+		padding: 0 12px;
+		border-radius: 999px;
+		font-size: var(--text-xs);
+		font-weight: 600;
+		letter-spacing: 0.02em;
+		color: var(--pui-desk-c);
+		background: color-mix(in srgb, var(--pui-desk-c) 10%, transparent);
+		border: 1px solid color-mix(in srgb, var(--pui-desk-c) 20%, transparent);
+		svg {
+			stroke: currentColor;
+			width: 14px;
+			height: 14px;
+		}
+	}
+	// live clock: fixed-width digits so the seconds never make it wobble
+	.pui-desk-clock {
+		font-variant-numeric: tabular-nums;
+		color: var(--heading-color);
+		background: color-mix(in srgb, var(--card-bg) 80%, transparent);
+		border-color: color-mix(in srgb, var(--border-color) 80%, transparent);
+		box-shadow: 0 6px 16px -12px rgba(16, 24, 40, 0.35);
+		.pui-clock-time {
+			font-size: var(--text-sm);
+			font-weight: 700;
+			letter-spacing: 0.04em;
+		}
+		.pui-clock-ampm,
+		.pui-clock-zone {
+			font-size: 10px;
+			font-weight: 700;
+			letter-spacing: 0.06em;
+			text-transform: uppercase;
+			color: var(--text-muted);
+		}
+		.pui-clock-ampm:empty {
+			display: none;
+		}
+		.pui-clock-zone {
+			padding-inline-start: 6px;
+			border-inline-start: 1px solid var(--border-color);
+		}
+	}
+	.pui-clock-dot {
+		width: 7px;
+		height: 7px;
+		border-radius: 50%;
+		background: #22c55e;
+		box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.5);
+	}
+	.pui-desk-hello {
+		margin: 0;
+		font-size: 34px;
+		line-height: 1.15;
+		font-weight: 700;
+		letter-spacing: -0.02em;
+		color: var(--heading-color);
+		.pui-desk-name {
+			background: linear-gradient(
+				120deg,
+				var(--pui-desk-c),
+				var(--pui-accent, var(--pui-desk-c))
+			);
+			-webkit-background-clip: text;
+			background-clip: text;
+			color: transparent;
+		}
+	}
+	.pui-desk-sub {
+		margin: 8px 0 0;
+		font-size: var(--text-base);
+		color: var(--text-muted);
+	}
+	.pui-desk-search {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		width: min(560px, 100%);
+		height: 52px;
+		padding: 0 10px 0 18px;
+		border-radius: 16px;
+		border: 1px solid color-mix(in srgb, var(--border-color) 80%, transparent);
+		background: color-mix(in srgb, var(--card-bg) 82%, transparent);
+		backdrop-filter: blur(14px);
+		-webkit-backdrop-filter: blur(14px);
+		box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 16px 36px -20px rgba(16, 24, 40, 0.3);
+		color: var(--text-muted);
+		font-size: var(--text-base);
+		cursor: text;
+		transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+		.pui-desk-search-ic svg {
+			stroke: var(--pui-desk-c);
+		}
+		.pui-desk-search-text {
+			flex: 1;
+			text-align: start;
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
+		}
+		kbd {
+			padding: 4px 8px;
+			border-radius: 8px;
+			font-family: inherit;
+			font-size: var(--text-xs);
+			color: var(--text-muted);
+			background: var(--control-bg);
+			border: 1px solid var(--border-color);
+			box-shadow: none;
+		}
+		&:hover,
+		&:focus-visible {
+			outline: none;
+			border-color: color-mix(in srgb, var(--pui-desk-c) 45%, var(--border-color));
+			box-shadow: 0 0 0 4px color-mix(in srgb, var(--pui-desk-c) 12%, transparent),
+				0 18px 40px -20px color-mix(in srgb, var(--pui-desk-c) 50%, transparent);
+			transform: translateY(-1px);
+		}
+	}
+
+	// ---- app cards ----
+	.desktop-container > .icons-container {
+		margin-top: 18px;
+	}
+	.desktop-container > .icons-container > .icons {
+		gap: 18px;
+	}
+	.desktop-container > .icons-container > .icons > .desktop-icon {
+		--tile-c: var(--pui-desk-c);
+		width: 150px;
+		height: 142px;
+		padding: 20px 12px 12px;
+		gap: 12px;
+		overflow: hidden;
+		border-style: solid;
+		border-radius: 22px;
+		border-color: color-mix(in srgb, var(--border-color) 75%, transparent);
+		background: color-mix(in srgb, var(--card-bg) 78%, transparent);
+		box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 10px 26px -18px rgba(16, 24, 40, 0.28);
+		transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.25s ease,
+			border-color 0.25s ease, background-color 0.25s ease;
+
+		// colour glow from the app's own icon colour
+		&::before {
+			content: "";
+			position: absolute;
+			inset: -40% -20% auto;
+			height: 120%;
+			z-index: 0;
+			pointer-events: none;
+			background: radial-gradient(
+				closest-side,
+				color-mix(in srgb, var(--tile-c) 26%, transparent),
+				transparent
+			);
+			opacity: 0.55;
+			transition: opacity 0.3s ease, transform 0.3s ease;
+		}
+		> * {
+			position: relative;
+			z-index: 1;
+		}
+		> .icon-container {
+			width: 58px;
+			height: 58px;
+			flex: 0 0 auto;
+			border-radius: 17px;
+			box-shadow: 0 10px 22px -10px var(--tile-c), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+			transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.25s ease;
+			&:hover {
+				transform: none;
+			}
+			// app images only; folder thumbnails keep Frappe's own mini-icon layout
+			&:not(.folder-icon) > img {
+				width: 58px;
+				height: 58px;
+			}
+		}
+		.icon-caption {
+			height: auto;
+			max-width: 100%;
+		}
+		.icon-title {
+			font-size: 13px;
+			font-weight: 600;
+			line-height: 1.25;
+			color: var(--heading-color);
+			white-space: normal;
+			display: -webkit-box;
+			-webkit-line-clamp: 2;
+			-webkit-box-orient: vertical;
+		}
+
+		&:hover,
+		&:focus-visible {
+			outline: none;
+			transform: translateY(-5px);
+			border-color: color-mix(in srgb, var(--tile-c) 45%, var(--border-color));
+			background: color-mix(in srgb, var(--card-bg) 92%, transparent);
+			box-shadow: 0 22px 44px -22px color-mix(in srgb, var(--tile-c) 70%, transparent),
+				0 2px 6px rgba(16, 24, 40, 0.06);
+			&::before {
+				opacity: 1;
+				transform: scale(1.1);
+			}
+			> .icon-container {
+				transform: translateY(-2px) scale(1.06);
+				box-shadow: 0 16px 28px -12px var(--tile-c), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+			}
+		}
+		&:active {
+			transform: translateY(-2px) scale(0.98);
+		}
+
+		// Edit Layout mode: Frappe's dashed outline stays visible
+		&.desktop-edit-mode {
+			border-style: dashed;
+			border-color: color-mix(in srgb, var(--tile-c) 50%, var(--border-color));
+		}
+	}
+
+	.page-indicator {
+		transition: width 0.25s ease, background-color 0.25s ease;
+	}
+	.active-page {
+		width: 22px;
+		border-radius: 8px;
+		background: var(--pui-desk-c) !important;
+	}
+
+	// dark mode: deeper cards
+	@at-root html[data-pui-on][data-pui-desktop][data-theme="dark"] #page-desktop {
+		.desktop-container > .icons-container > .icons > .desktop-icon {
+			background: color-mix(in srgb, var(--card-bg) 60%, transparent);
+			border-color: rgba(255, 255, 255, 0.07);
+			box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 12px 30px -18px rgba(0, 0, 0, 0.6);
+		}
+	}
+
+	// small screens: keep Frappe's 3-column grid, slimmer cards
+	@media (max-width: 767px) {
+		.pui-desk-hero {
+			margin-top: 24px;
+		}
+		.pui-desk-hello {
+			font-size: 24px;
+		}
+		.desktop-container > .icons-container > .icons > .desktop-icon {
+			width: 100px;
+			height: 112px;
+			padding: 14px 6px 8px;
+			border-radius: 18px;
+			> .icon-container,
+			> .icon-container:not(.folder-icon) > img {
+				width: 46px;
+				height: 46px;
+			}
+			.icon-title {
+				font-size: 11px;
+			}
+		}
+	}
+}
+
+@keyframes pui-live {
+	0% {
+		box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.55);
+	}
+	70% {
+		box-shadow: 0 0 0 7px rgba(34, 197, 94, 0);
+	}
+	100% {
+		box-shadow: 0 0 0 0 rgba(34, 197, 94, 0);
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	html[data-pui-on][data-pui-desktop][data-pui-motion] #page-desktop {
+		.pui-desk-hero {
+			animation: pui-rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+		}
+		.pui-clock-dot {
+			animation: pui-live 2s ease-out infinite;
+		}
+	}
+}
+
+// count-up: digits keep a fixed width while animating, so nothing jumps
+html[data-pui-on] .pui-counting {
+	font-variant-numeric: tabular-nums;
+}
+
+// ---- Today strip + Recently Opened ----
+html[data-pui-on][data-pui-desktop] #page-desktop {
+	// Frappe centres desktop-page icons with margin:auto; ours sit inline
+	.pui-home svg,
+	.pui-desk-hero svg {
+		margin: 0;
+	}
+	.pui-home {
+		display: flex;
+		flex-direction: column;
+		gap: 18px;
+		width: min(980px, calc(100% - 40px));
+		margin: 26px auto 0;
+	}
+	.pui-today {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+		gap: 14px;
+	}
+	.pui-today-card {
+		--c: var(--pui-desk-c);
+		position: relative;
+		display: flex;
+		align-items: center;
+		gap: 14px;
+		min-height: 86px;
+		padding: 14px 16px;
+		overflow: hidden;
+		text-align: start;
+		border-radius: 18px;
+		border: 1px solid color-mix(in srgb, var(--border-color) 75%, transparent);
+		background: color-mix(in srgb, var(--card-bg) 80%, transparent);
+		box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 12px 28px -20px rgba(16, 24, 40, 0.3);
+		cursor: pointer;
+		transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+		&::after {
+			content: "";
+			position: absolute;
+			inset-inline-end: -30px;
+			top: -30px;
+			width: 110px;
+			height: 110px;
+			border-radius: 50%;
+			pointer-events: none;
+			background: radial-gradient(closest-side, color-mix(in srgb, var(--c) 22%, transparent), transparent);
+		}
+		&:hover,
+		&:focus-visible {
+			outline: none;
+			transform: translateY(-3px);
+			border-color: color-mix(in srgb, var(--c) 45%, var(--border-color));
+			box-shadow: 0 18px 36px -20px color-mix(in srgb, var(--c) 65%, transparent);
+		}
+	}
+	.pui-today-ic {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		flex: 0 0 auto;
+		width: 44px;
+		height: 44px;
+		border-radius: 14px;
+		background: linear-gradient(135deg, var(--c), color-mix(in srgb, var(--c) 70%, #000));
+		box-shadow: 0 10px 20px -10px var(--c), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+		svg {
+			stroke: #fff;
+		}
+	}
+	.pui-today-body {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+		position: relative;
+		z-index: 1;
+	}
+	.pui-today-label {
+		font-size: var(--text-xs);
+		font-weight: 600;
+		letter-spacing: 0.02em;
+		text-transform: uppercase;
+		color: var(--text-muted);
+	}
+	.pui-today-value {
+		font-size: 20px;
+		font-weight: 700;
+		line-height: 1.3;
+		color: var(--heading-color);
+		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.pui-today-caption {
+		font-size: var(--text-xs);
+		color: var(--text-muted);
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	.pui-home-title {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		margin-bottom: 10px;
+		font-size: var(--text-sm);
+		font-weight: 600;
+		color: var(--heading-color);
+		svg {
+			stroke: var(--pui-desk-c);
+		}
+	}
+	.pui-recent-list {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+		gap: 10px;
+	}
+	.pui-recent-item {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		min-width: 0;
+		padding: 10px 12px;
+		border-radius: 14px;
+		border: 1px solid color-mix(in srgb, var(--border-color) 75%, transparent);
+		background: color-mix(in srgb, var(--card-bg) 75%, transparent);
+		color: var(--text-color);
+		text-decoration: none;
+		transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+		&:hover,
+		&:focus-visible {
+			outline: none;
+			text-decoration: none;
+			transform: translateY(-2px);
+			border-color: hsl(var(--h) 70% 55% / 0.5);
+			box-shadow: 0 12px 24px -16px hsl(var(--h) 70% 45% / 0.7);
+		}
+	}
+	.pui-recent-ic {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		flex: 0 0 auto;
+		width: 34px;
+		height: 34px;
+		border-radius: 10px;
+		font-size: 12px;
+		font-weight: 700;
+		color: hsl(var(--h) 65% 38%);
+		background: hsl(var(--h) 80% 92%);
+	}
+	.pui-recent-text {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+		flex: 1;
+	}
+	.pui-recent-name {
+		font-size: var(--text-sm);
+		font-weight: 600;
+		color: var(--heading-color);
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.pui-recent-meta {
+		font-size: var(--text-xs);
+		color: var(--text-muted);
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.pui-recent-status {
+		font-weight: 600;
+		color: hsl(var(--h) 60% 42%);
+	}
+	.pui-skel-today {
+		height: 86px;
+		border-radius: 18px;
+	}
+}
+html[data-pui-on][data-pui-desktop][data-theme="dark"] #page-desktop {
+	.pui-today-card,
+	.pui-recent-item {
+		background: color-mix(in srgb, var(--card-bg) 60%, transparent);
+		border-color: rgba(255, 255, 255, 0.07);
+	}
+	.pui-recent-ic {
+		color: hsl(var(--h) 80% 78%);
+		background: hsl(var(--h) 45% 22%);
+	}
+}
+@media (prefers-reduced-motion: no-preference) {
+	html[data-pui-on][data-pui-desktop][data-pui-motion] #page-desktop {
+		.pui-today-card,
+		.pui-recent-item {
+			animation: pui-rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+			animation-delay: calc(var(--i, 0) * 50ms + 0.1s);
+		}
+	}
+}

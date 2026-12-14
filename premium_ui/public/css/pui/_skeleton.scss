@@ -1,0 +1,61 @@
+// Loading skeletons: Frappe's own "Loading..." placeholders become soft shimmer
+// blocks. Only the look changes; Frappe still adds and removes them as before.
+
+@keyframes pui-shimmer {
+	from {
+		background-position: 150% 0;
+	}
+	to {
+		background-position: -50% 0;
+	}
+}
+
+html[data-pui-on][data-pui-skeletons] {
+	--pui-skel-base: color-mix(in srgb, var(--text-color) 7%, transparent);
+	--pui-skel-shine: color-mix(in srgb, var(--text-color) 14%, transparent);
+
+	.pui-skel,
+	.number-card-loading,
+	.chart-loading-state.pui-skel-chart,
+	.list-loading-state,
+	.list-skeleton-box,
+	.workspace-skeleton .skeleton-card {
+		color: transparent !important;
+		border-color: transparent !important;
+		background: linear-gradient(
+			100deg,
+			var(--pui-skel-base) 30%,
+			var(--pui-skel-shine) 50%,
+			var(--pui-skel-base) 70%
+		) !important;
+		background-size: 200% 100% !important;
+		border-radius: var(--border-radius-md, 10px);
+		user-select: none;
+	}
+	.number-card-loading {
+		height: 30px;
+		width: 60%;
+		margin-top: 6px;
+	}
+	.chart-loading-state.pui-skel-chart {
+		margin: 8px 0;
+		border-radius: var(--border-radius-lg, 14px);
+	}
+	.list-loading-state {
+		height: 120px;
+		margin: 8px 0;
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	html[data-pui-on][data-pui-skeletons] {
+		.pui-skel,
+		.number-card-loading,
+		.chart-loading-state.pui-skel-chart,
+		.list-loading-state,
+		.list-skeleton-box,
+		.workspace-skeleton .skeleton-card {
+			animation: pui-shimmer 1.4s ease-in-out infinite;
+		}
+	}
+}

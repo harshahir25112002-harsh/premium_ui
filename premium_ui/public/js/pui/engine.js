@@ -8,7 +8,7 @@ frappe.provide("premium_ui");
 (function () {
 	const root = document.documentElement;
 	const STYLE_ID = "pui-theme-style";
-	const ATTRS = ["data-pui-on", "data-pui-theme", "data-pui-btn", "data-pui-form", "data-pui-list", "data-pui-density", "data-pui-mode"];
+	const ATTRS = ["data-pui-on", "data-pui-theme", "data-pui-btn", "data-pui-form", "data-pui-list", "data-pui-density", "data-pui-mode", "data-pui-effect", "data-pui-sidebar", "data-pui-motion", "data-pui-desktop", "data-pui-skeletons", "data-pui-workspace"];
 
 	const FRAPPE_LIGHT_TEXT = { text: "#383838", heading: "#171717", muted: "#7c7c7c" };
 
@@ -74,6 +74,9 @@ frappe.provide("premium_ui");
 				"--control-bg": mix(t, 10, "transparent"),
 				"--sidebar-border-color": mix(t, 12, "transparent"),
 				"--border-color": mix(t, 14, "transparent"),
+				// coloured sidebars: active item uses the sidebar's own text colour
+				"--pui-sb-active": t,
+				"--pui-sb-pill": mix(t, 16, "transparent"),
 			};
 			const txt = sb.reset_text || FRAPPE_LIGHT_TEXT.text;
 			const head = sb.reset_heading || FRAPPE_LIGHT_TEXT.heading;
@@ -141,6 +144,19 @@ frappe.provide("premium_ui");
 			if (features.advanced_list) root.setAttribute("data-pui-list", "");
 			else root.removeAttribute("data-pui-list");
 			root.setAttribute("data-pui-density", slug(density || "Comfortable"));
+			if (theme.effect === "glass") root.setAttribute("data-pui-effect", "glass");
+			else root.removeAttribute("data-pui-effect");
+			if (features.modern_sidebar) root.setAttribute("data-pui-sidebar", "modern");
+			else root.removeAttribute("data-pui-sidebar");
+			if (features.modern_workspace) root.setAttribute("data-pui-workspace", "");
+			else root.removeAttribute("data-pui-workspace");
+			if (features.skeletons) root.setAttribute("data-pui-skeletons", "");
+			else root.removeAttribute("data-pui-skeletons");
+			if (features.modern_desktop) root.setAttribute("data-pui-desktop", "");
+			else root.removeAttribute("data-pui-desktop");
+			if (features.motion) root.setAttribute("data-pui-motion", "");
+			else root.removeAttribute("data-pui-motion");
+			$(document).trigger("pui-theme-applied");
 		} catch (e) {
 			console.error("Premium UI: could not apply theme, falling back to Frappe default", e);
 			clear();
@@ -174,7 +190,25 @@ frappe.provide("premium_ui");
 	premium_ui.apply_state = function (s) {
 		state.current = s;
 		apply_theme(s && s.theme, s && s.density, s && s.features);
+		remember_for_login(s && s.theme);
 	};
+
+	// The login page (same site, before sign-in) uses the last theme applied here, so a
+	// theme change shows up there too. Only colours are kept; previews are not saved.
+	function remember_for_login(theme) {
+		try {
+			const acc = (theme && theme.accent) || {};
+			const ok = (c) => typeof c === "string" && /^#[0-9a-f]{3,8}$/i.test(c);
+			if (ok(acc["--pui-primary"])) {
+				const a = ok(acc["--pui-accent"]) ? acc["--pui-accent"] : acc["--pui-primary"];
+				localStorage.setItem("pui_login_theme", JSON.stringify({ p: acc["--pui-primary"], a, on: acc["--pui-on-primary"] || "" }));
+			} else {
+				localStorage.removeItem("pui_login_theme");
+			}
+		} catch (e) {
+			/* storage may be blocked */
+		}
+	}
 
 	premium_ui.preview = function (theme, density) {
 		apply_theme(theme, density, state.current && state.current.features);

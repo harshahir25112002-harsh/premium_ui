@@ -124,6 +124,7 @@ def build_payload(theme):
 		"button_style": t.get("button_style") if t.get("button_style") in BUTTON_STYLES else "Solid",
 		"form_style": t.get("form_style") if t.get("form_style") in FORM_STYLES else "Clean",
 		"has_primary": bool(primary),
+		"effect": "glass" if t.get("surface_effect") == "Glass" else "none",
 		"palette": palette,
 		"accent": accent,
 		"sidebar": {

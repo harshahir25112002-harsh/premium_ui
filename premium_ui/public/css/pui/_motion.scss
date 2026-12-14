@@ -1,0 +1,49 @@
+// Smooth animations. Opacity/transform only, and no fill after the animation,
+// so no element is left with a transform (fixed-position children stay correct).
+
+@keyframes pui-page-in {
+	from {
+		opacity: 0;
+		transform: translateY(6px);
+	}
+}
+@keyframes pui-rise {
+	from {
+		opacity: 0;
+		transform: translateY(10px) scale(0.985);
+	}
+}
+@keyframes pui-fade {
+	from {
+		opacity: 0;
+	}
+}
+@keyframes pui-pop {
+	from {
+		opacity: 0;
+		transform: translateX(-6px) scale(0.96);
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	html[data-pui-on][data-pui-motion] {
+		.page-container {
+			animation: pui-page-in 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+		}
+		.widget,
+		.desktop-icon {
+			animation: pui-rise 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+		}
+		@for $i from 1 through 18 {
+			.icons > .desktop-icon:nth-child(#{$i}),
+			.widget-group-body > .widget:nth-child(#{$i}) {
+				animation-delay: #{$i * 0.025}s;
+			}
+		}
+		.frappe-menu,
+		.sidebar-header-menu,
+		.dropdown-menu.show {
+			animation: pui-fade 0.14s ease-out;
+		}
+	}
+}
