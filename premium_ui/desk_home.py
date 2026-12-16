@@ -124,8 +124,14 @@ def get_recent(items=None):
 	items = frappe.parse_json(items) if isinstance(items, str) else (items or [])
 	out, seen = [], set()
 	for it in items[:30]:
-		doctype, name = (it or {}).get("doctype"), (it or {}).get("name")
-		if not doctype or not name or (doctype, name) in seen:
+		if not isinstance(it, dict):
+			continue
+		doctype, name = it.get("doctype"), it.get("name")
+		# a damaged entry in the browser's list is skipped, never breaks the panel
+		if not isinstance(doctype, str) or not isinstance(name, (str, int)) or not doctype or name in ("", None):
+			continue
+		name = str(name)
+		if (doctype, name) in seen:
 			continue
 		seen.add((doctype, name))
 		try:
@@ -153,6 +159,6 @@ def get_recent(items=None):
 			)
 		except Exception:
 			continue
-		if len(out) >= 8:
+		if len(out) >= 10:  # the Desktop shows the last 10 opened
 			break
 	return out

@@ -53,6 +53,16 @@ def _quick_actions(s):
 	return out
 
 
+def _session_expiry_seconds():
+	"""System Settings > Session Expiry (idle time), in seconds; 0 if unknown."""
+	try:
+		from frappe.sessions import get_expiry_in_seconds
+
+		return int(get_expiry_in_seconds() or 0)
+	except Exception:
+		return 0
+
+
 def resolve_for_user(user=None):
 	"""Settings + the theme this user should see right now."""
 	# One look for everyone: only an administrator chooses the theme and density.
@@ -83,7 +93,9 @@ def resolve_for_user(user=None):
 			full_width=bool(s.get("enable_full_width")),
 			loading_splash=bool(s.get("enable_loading_splash")),
 			welcome_screen=bool(s.get("enable_welcome_screen")),
+			session_redirect=bool(s.get("enable_session_redirect")),
 		),
+		session_expiry=_session_expiry_seconds(),
 		quick_actions=_quick_actions(s),
 		theme=build_payload(row) if row else None,
 	)

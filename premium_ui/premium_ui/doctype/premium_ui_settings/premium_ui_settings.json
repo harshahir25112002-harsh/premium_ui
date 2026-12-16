@@ -30,6 +30,7 @@
   "enable_workspace_buttons",
   "enable_chart_colors",
   "enable_loading_splash",
+  "enable_session_redirect",
   "quick_actions_section",
   "quick_actions",
   "login_section",
@@ -206,6 +207,13 @@
    "description": "The loading screen before the desk opens uses the theme's colours."
   },
   {
+   "fieldname": "enable_session_redirect",
+   "fieldtype": "Check",
+   "label": "Open Login Page when Session Expires",
+   "default": "1",
+   "description": "When the session timeout from System Settings > Session Expiry is reached, the login page opens by itself (no click needed). After signing in, the user returns to the same page."
+  },
+  {
    "fieldname": "quick_actions_section",
    "fieldtype": "Section Break",
    "label": "Quick Actions",
@@ -247,7 +255,7 @@
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-12-16 15:26:28.339328",
+ "modified": "2026-12-16 18:26:07.860700",
  "modified_by": "Administrator",
  "module": "Premium UI",
  "name": "Premium UI Settings",

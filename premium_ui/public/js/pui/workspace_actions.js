@@ -33,7 +33,7 @@ frappe.provide("premium_ui");
 	function draw(box, list) {
 		box.innerHTML = list
 			.map(
-				(a, i) => `<button type="button" class="btn btn-sm ${i === 0 ? "btn-primary" : "btn-default"} pui-ws-new"
+				(a) => `<button type="button" class="btn btn-sm btn-primary pui-ws-new"
 					data-doctype="${esc(a.doctype)}" title="${esc(__("New {0}", [a.label]))}">
 					${frappe.utils.icon("plus", "xs")}<span>${esc(a.label)}</span></button>`
 			)

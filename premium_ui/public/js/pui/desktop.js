@@ -77,13 +77,16 @@ frappe.provide("premium_ui");
 				<div class="pui-home-title">${frappe.utils.icon("history", "sm")}<span>${esc(__("Recently Opened"))}</span></div>
 				<div class="pui-recent-list"></div>
 			</div>`;
-		wrapper.append(home); // Recently Opened sits at the bottom of the page
+		// Recently Opened: a panel on the right of wide screens (no page scrolling needed),
+		// at the bottom of the page on narrower ones (CSS decides)
+		wrapper.append(home);
 		home.dataset.loadedAt = Date.now();
 		load_home(home);
 	}
 
 	// ---------- Recently Opened ----------
-	const RECENT_MAX = 20;
+	const RECENT_MAX = 20; // remembered (spares for documents deleted later)
+	const RECENT_SHOW = 10; // shown: the last 10 opened
 	const recent_key = () => `pui_recent:${frappe.session.user}`;
 
 	function read_recent() {
@@ -125,6 +128,7 @@ frappe.provide("premium_ui");
 		if (!items || !items.length) return;
 		const list = box.querySelector(".pui-recent-list");
 		list.innerHTML = items
+			.slice(0, RECENT_SHOW)
 			.map(
 				(r, i) => `
 			<a class="pui-recent-item" href="${esc(frappe.utils.get_form_link(r.doctype, r.name))}" style="--h:${hue(r.doctype)};--i:${i}"
@@ -144,14 +148,21 @@ frappe.provide("premium_ui");
 			)
 			.join("");
 		box.hidden = false;
+		const wrapper = box.closest(".desktop-wrapper");
+		if (wrapper) wrapper.classList.add("pui-has-recent");
 	}
 
+	let last_items = null; // shown at once when the Desktop is redrawn (after Edit Layout)
 	function load_home(home) {
+		if (last_items) render_recent(home.querySelector(".pui-recent"), last_items);
 		const stored = read_recent();
 		if (stored.length) {
 			frappe
 				.xcall("premium_ui.desk_home.get_recent", { items: stored })
-				.then((items) => home.isConnected && render_recent(home.querySelector(".pui-recent"), items))
+				.then((items) => {
+					last_items = items;
+					if (home.isConnected) render_recent(home.querySelector(".pui-recent"), items);
+				})
 				.catch(() => {});
 		}
 	}
@@ -225,24 +236,42 @@ frappe.provide("premium_ui");
 	// the sidebar user menu has. Frappe fires "desktop_screen" just before it builds this
 	// menu and offers add_menu_item() for exactly this. Theme: administrators only;
 	// notes: anyone allowed to keep notes.
-	function add_avatar_items(desktop) {
-		if (!desktop || typeof desktop.add_menu_item !== "function") return;
-		if (!(premium_ui.is_active && premium_ui.is_active())) return;
+	function avatar_items() {
+		if (!(premium_ui.is_active && premium_ui.is_active())) return [];
+		const items = [];
 		if (frappe.user.has_role("System Manager")) {
-			desktop.add_menu_item({
-				icon: "palette",
-				label: __("Premium Theme"),
-				onClick: () => premium_ui.open_theme_switcher(),
-			});
+			items.push({ icon: "palette", label: __("Premium Theme"), onClick: () => premium_ui.open_theme_switcher() });
 		}
 		if (premium_ui.can_use_notes && premium_ui.can_use_notes()) {
-			desktop.add_menu_item({
-				icon: "sticky-note",
-				label: __("My Notes"),
-				onClick: () => premium_ui.open_notes(),
-			});
+			items.push({ icon: "sticky-note", label: __("My Notes"), onClick: () => premium_ui.open_notes() });
 		}
+		return items;
 	}
+	function add_avatar_items(desktop) {
+		if (!desktop || typeof desktop.add_menu_item !== "function") return;
+		avatar_items().forEach((item) => desktop.add_menu_item(item));
+	}
+	// Frappe 16.0 to 16.3 have no add_menu_item(): their Desktop builds the avatar menu in one
+	// frappe.ui.create_menu() call. Add our entries to that call only (the menu on
+	// .desktop-avatar); entries already there (newer versions) are never added twice.
+	(function () {
+		const create = frappe.ui && frappe.ui.create_menu;
+		if (typeof create !== "function" || create.__pui) return;
+		const wrapped = function (opts) {
+			try {
+				if (opts && Array.isArray(opts.menu_items) && opts.parent && $(opts.parent).is(".desktop-avatar")) {
+					const have = new Set(opts.menu_items.map((m) => m && m.label));
+					const extra = avatar_items().filter((i) => !have.has(i.label));
+					if (extra.length) arguments[0] = Object.assign({}, opts, { menu_items: [...opts.menu_items, ...extra] });
+				}
+			} catch (e) {
+				/* never block Frappe's menu */
+			}
+			return create.apply(this, arguments);
+		};
+		wrapped.__pui = true;
+		frappe.ui.create_menu = wrapped;
+	})();
 
 	// Frappe 16.0 to 16.3 do not fire "desktop_screen": try for a few seconds until the
 	// Desktop is drawn (enhance() does nothing twice, so later versions lose nothing).

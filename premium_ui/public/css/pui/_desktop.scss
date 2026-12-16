@@ -106,7 +106,8 @@ html[data-pui-on][data-pui-desktop] #page-desktop {
 		height: 142px;
 		padding: 20px 12px 12px;
 		gap: 12px;
-		overflow: hidden;
+		// visible: Frappe's remove (x) / add (+) button sits on the corner in Edit Layout
+		overflow: visible;
 		border-style: solid;
 		border-radius: 22px;
 		border-color: color-mix(in srgb, var(--border-color) 75%, transparent);
@@ -115,33 +116,14 @@ html[data-pui-on][data-pui-desktop] #page-desktop {
 		transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.25s ease,
 			border-color 0.25s ease, background-color 0.25s ease;
 
-		// colour glow from the app's own icon colour
-		&::before {
-			content: "";
-			position: absolute;
-			inset: -40% -20% auto;
-			height: 120%;
-			z-index: 0;
-			pointer-events: none;
-			background: radial-gradient(
-				closest-side,
-				color-mix(in srgb, var(--tile-c) 26%, transparent),
-				transparent
-			);
-			opacity: 0.55;
-			transition: opacity 0.3s ease, transform 0.3s ease;
-		}
-		> * {
-			position: relative;
-			z-index: 1;
-		}
 		> .icon-container {
 			width: 58px;
 			height: 58px;
 			flex: 0 0 auto;
 			border-radius: 17px;
-			box-shadow: 0 10px 22px -10px var(--tile-c), inset 0 1px 0 rgba(255, 255, 255, 0.3);
-			transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.25s ease;
+			// no coloured shadow behind the icon
+			box-shadow: none;
+			transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
 			&:hover {
 				transform: none;
 			}
@@ -173,10 +155,37 @@ html[data-pui-on][data-pui-desktop] #page-desktop {
 			border-color: color-mix(in srgb, var(--tile-c) 40%, var(--border-color));
 		}
 
+		// Edit Layout: Frappe's remove (x) / add (+) button on the top-right corner of the
+		// wider card (Frappe places it for its own narrower card)
+		> .hide-button {
+			position: absolute;
+			top: -8px;
+			right: -8px;
+			left: auto;
+			z-index: 2;
+		}
 		// Edit Layout mode: Frappe's dashed outline stays visible
 		&.desktop-edit-mode {
 			border-style: dashed;
 			border-color: color-mix(in srgb, var(--tile-c) 50%, var(--border-color));
+		}
+	}
+
+	// Edit Layout remove (x) / add (+) buttons, on every card and in "Removed Icons".
+	// Frappe reads the button's mode from the clicked element's parent, which is right only
+	// when the click lands on the <svg> itself: let the svg fill the whole button and let
+	// clicks pass through its inner <use>, so every click on the button works.
+	.desktop-icon .hide-button {
+		padding: 0;
+		cursor: pointer;
+		> svg {
+			width: 100%;
+			height: 100%;
+			padding: 4px;
+			box-sizing: border-box;
+			> use {
+				pointer-events: none;
+			}
 		}
 	}
 
@@ -228,6 +237,52 @@ html[data-pui-on][data-pui-desktop] #page-desktop {
 		.pui-desk-hero {
 			animation: pui-rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
 		}
+
+		// App cards: arrive one after another, and answer the mouse with a light lift, a
+		// soft tint of the app's own colour and a springy icon. No shadow or glow behind
+		// the apps. Off in Edit Layout (cards are dragged there) and with "Smooth Animations" off.
+		.desktop-container > .icons-container > .icons > .desktop-icon:not(.desktop-edit-mode) {
+			animation: pui-tile-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+			transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.25s ease,
+				background-color 0.25s ease;
+			@for $i from 1 through 36 {
+				&:nth-child(#{$i}) {
+					animation-delay: #{0.08 + ($i - 1) * 0.03}s;
+				}
+			}
+			> .icon-container {
+				transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+			}
+			.icon-title {
+				transition: color 0.25s ease;
+			}
+			&:hover,
+			&:focus-visible {
+				transform: translateY(-4px);
+				background: color-mix(in srgb, var(--tile-c) 6%, var(--card-bg));
+				border-color: color-mix(in srgb, var(--tile-c) 45%, var(--border-color));
+				> .icon-container {
+					transform: scale(1.08) rotate(-4deg);
+				}
+				.icon-title {
+					color: color-mix(in srgb, var(--tile-c) 55%, var(--heading-color));
+				}
+			}
+			&:active {
+				transform: translateY(-1px) scale(0.98);
+				transition-duration: 0.12s;
+			}
+		}
+	}
+}
+@keyframes pui-tile-in {
+	from {
+		opacity: 0;
+		transform: translateY(14px) scale(0.96);
+	}
+	to {
+		opacity: 1;
+		transform: none;
 	}
 }
 
@@ -285,7 +340,79 @@ html[data-pui-on][data-pui-desktop] #page-desktop {
 			text-decoration: none;
 			transform: translateY(-2px);
 			border-color: hsl(var(--h) 70% 55% / 0.5);
-			box-shadow: 0 12px 24px -16px hsl(var(--h) 70% 45% / 0.7);
+			background: color-mix(in srgb, hsl(var(--h) 80% 60%) 6%, var(--card-bg));
+		}
+	}
+
+	// Wide screens: Recently Opened is a panel on the right with its own scroll; the app
+	// cards and greeting centre in the space left of it. Narrower screens keep it below.
+	@media (min-width: 1360px) {
+		--pui-recent-w: 300px;
+		.desktop-wrapper.pui-has-recent {
+			padding-inline-end: calc(var(--pui-recent-w) + 24px);
+			// the top bar (search, notifications, avatar) still spans the whole screen
+			> .desktop-navbar {
+				width: auto;
+				max-width: none;
+				margin-inline-end: calc(-1 * (var(--pui-recent-w) + 24px));
+			}
+		}
+		.desktop-wrapper:not(.pui-has-recent) .pui-home,
+		// Edit Layout: the panel steps aside so Frappe's Save / Discard (bottom right) and
+		// the whole grid stay free; it returns when editing ends
+		.desktop-wrapper[data-mode] .pui-home {
+			display: none;
+		}
+		.desktop-wrapper[data-mode] > .edit-mode-buttons {
+			position: fixed;
+			bottom: 24px;
+			right: 24px;
+			z-index: 5;
+		}
+		.desktop-wrapper.pui-has-recent[data-mode] {
+			padding-inline-end: 0;
+			> .desktop-navbar {
+				margin-inline-end: 0;
+			}
+		}
+		.pui-home {
+			position: fixed;
+			top: 72px;
+			bottom: 16px;
+			inset-inline-end: 16px;
+			z-index: 2;
+			width: var(--pui-recent-w);
+			margin: 0;
+			padding: 16px 12px 12px;
+			gap: 0;
+			border-radius: 20px;
+			border: 1px solid color-mix(in srgb, var(--border-color) 75%, transparent);
+			background: color-mix(in srgb, var(--card-bg) 88%, transparent);
+		}
+		.pui-recent {
+			display: flex;
+			flex-direction: column;
+			min-height: 0;
+			flex: 1;
+			&[hidden] {
+				display: none;
+			}
+		}
+		.pui-home-title {
+			padding: 0 6px;
+		}
+		.pui-recent-list {
+			grid-template-columns: 1fr;
+			align-content: start;
+			gap: 8px;
+			min-height: 0;
+			overflow-y: auto;
+			padding: 2px 4px 4px;
+			scrollbar-width: thin;
+		}
+		.pui-recent-item:hover,
+		.pui-recent-item:focus-visible {
+			transform: translateX(2px);
 		}
 	}
 	.pui-recent-ic {

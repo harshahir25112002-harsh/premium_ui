@@ -13,3 +13,4 @@ premium_ui.patches.v0_7.enable_modern_workspace
 premium_ui.patches.v0_8.enable_login_captcha
 premium_ui.patches.v0_9.admin_theme_for_everyone
 premium_ui.patches.v0_9.feature_switches_on
+premium_ui.patches.v0_9.session_redirect_on

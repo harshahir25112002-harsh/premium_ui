@@ -11,3 +11,4 @@ import "./pui/workspace.js";
 import "./pui/workspace_actions.js";
 import "./pui/chart_theme.js";
 import "./pui/welcome.js";
+import "./pui/session_watch.js";

@@ -63,17 +63,6 @@ html[data-pui-on][data-pui-workspace] {
 			height: 3px;
 			background: linear-gradient(90deg, var(--w-c), color-mix(in srgb, var(--w-c) 35%, transparent));
 		}
-		&::after {
-			content: "";
-			position: absolute;
-			top: -50px;
-			inset-inline-end: -40px;
-			width: 150px;
-			height: 150px;
-			border-radius: 50%;
-			pointer-events: none;
-			background: radial-gradient(closest-side, color-mix(in srgb, var(--w-c) 16%, transparent), transparent);
-		}
 		> * {
 			position: relative;
 			z-index: 1;
@@ -170,14 +159,16 @@ html[data-pui-on][data-pui-workspace] {
 			.link-content {
 				display: inline-flex;
 				align-items: center;
+				min-width: 0;
 			}
-			.link-text::before {
+			// the dot sits before the text box (Frappe clips the text for long names, which
+			// used to cut the dot): a full circle on every link of every module
+			&::before {
 				content: "";
-				display: inline-block;
+				flex: 0 0 6px;
 				width: 6px;
 				height: 6px;
 				margin-inline-end: 10px;
-				vertical-align: middle;
 				border-radius: 50%;
 				background: color-mix(in srgb, var(--w-c) 55%, transparent);
 				transition: transform 0.18s ease, background-color 0.18s ease;
@@ -192,7 +183,7 @@ html[data-pui-on][data-pui-workspace] {
 				text-decoration: none;
 				color: var(--w-c);
 				background: color-mix(in srgb, var(--w-c) 9%, transparent);
-				.link-text::before {
+				&::before {
 					background: var(--w-c);
 					transform: scale(1.3);
 				}
