@@ -33,10 +33,12 @@ def after_install():
 def after_migrate():
 	sync_presets()
 	ensure_settings()
+	sync_navbar()
 
 
 def sync_presets():
 	"""Create/refresh the standard themes shipped with the app. Custom themes are never touched."""
+	remove_old_presets()
 	path = os.path.join(os.path.dirname(__file__), "premium_ui", "theme_presets.json")
 	with open(path) as f:
 		presets = json.load(f)
@@ -67,6 +69,26 @@ def sync_presets():
 			doc.save()
 	finally:
 		frappe.flags.pui_syncing_presets = False
+
+
+# Standard themes that are no longer shipped. Removed on every site at migrate; a user's
+# own (non-standard) theme with the same name is never touched.
+REMOVED_PRESETS = ("Midnight", "Royal Purple", "Rose", "Graphite", "Aurora Glass", "Emerald Glass")
+
+
+def remove_old_presets():
+	for name in REMOVED_PRESETS:
+		if not frappe.db.get_value("UI Theme", {"name": name, "is_standard": 1}):
+			continue
+		# nothing may keep pointing at it
+		frappe.db.set_value("UI User Preference", {"theme": name}, "theme", None, update_modified=False)
+		if frappe.db.get_single_value("Premium UI Settings", "default_theme") == name:
+			frappe.db.set_single_value("Premium UI Settings", "default_theme", "Premium Light")
+		frappe.flags.pui_syncing_presets = True
+		try:
+			frappe.delete_doc("UI Theme", name, ignore_permissions=True, force=True)
+		finally:
+			frappe.flags.pui_syncing_presets = False
 
 
 def ensure_settings():
@@ -105,8 +127,30 @@ def sync_navbar():
 		from frappe.core.doctype.navbar_settings.navbar_settings import sync_standard_items
 
 		sync_standard_items()
+		_refresh_own_navbar_items()
 	except Exception:
 		frappe.log_error(title="Premium UI: navbar sync failed")
+
+
+def _refresh_own_navbar_items():
+	"""Frappe's sync adds new standard items but never updates existing ones: bring our
+	own rows (and only ours) in line with hooks.py (condition, action, icon)."""
+	from premium_ui import hooks
+
+	wanted = {d["item_label"]: d for d in getattr(hooks, "standard_navbar_items", [])}
+	ns = frappe.get_single("Navbar Settings")
+	changed = False
+	for row in ns.settings_dropdown:
+		src = wanted.get(row.item_label) if row.is_standard else None
+		if not src:
+			continue
+		for field in ("condition", "action", "icon"):
+			if src.get(field) and row.get(field) != src[field]:
+				row.set(field, src[field])
+				changed = True
+	if changed:
+		ns.flags.ignore_permissions = True
+		ns.save()
 
 
 def before_uninstall():

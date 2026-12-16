@@ -10,14 +10,7 @@ Nothing about how login works is changed: same form, same fields, same scripts.
 
 import frappe
 
-from premium_ui.theme_engine import clean_color, readable_text_on
-
-
-def _css_string(text):
-	"""Safe CSS string literal for `content:` (no markup, no line breaks)."""
-	text = " ".join(str(text or "").split())[:140]
-	text = text.replace("\\", "").replace('"', "'").replace("<", "").replace(">", "")
-	return f'"{text}"'
+from premium_ui.theme_engine import clean_color, mix, readable, readable_text_on
 
 
 def update_website_context(context):
@@ -28,21 +21,20 @@ def update_website_context(context):
 		if not (s.enabled and s.get("enable_login_page")):
 			return
 		theme = {}
-		if s.default_theme:
-			theme = frappe.db.get_value(
-				"UI Theme", s.default_theme, ["primary_color", "accent_color", "base_mode"], as_dict=True
-			) or {}
-		primary = clean_color(theme.get("primary_color")) or "#6d4aff"
-		accent = clean_color(theme.get("accent_color")) or primary
-		dark = "1" if s.get("login_style") == "Dark" else "0"
+		name = s.default_theme  # the administrator's theme, same as everyone sees inside
+		if name:
+			theme = frappe.db.get_value("UI Theme", name, ["primary_color", "base_mode"], as_dict=True) or {}
+		brand = clean_color(theme.get("primary_color")) or "#2563eb"
+		# one colour family, always readable on the light login page
+		primary = readable(brand, ["#ffffff"], 4.5)
+		accent = mix(brand, "#ffffff", 0.78)
 		css = (
 			":root{"
 			f"--pui-login-primary:{primary};--pui-login-accent:{accent};"
 			f"--pui-login-on-primary:{readable_text_on(primary)};"
-			f"--pui-login-tagline:{_css_string(s.get('login_tagline'))};"
 			"}"
 		)
-		body_class = (context.get("body_class") or "") + " pui-login" + (" pui-login-dark" if dark == "1" else "")
+		body_class = (context.get("body_class") or "") + " pui-login"
 		return {
 			"body_class": body_class.strip(),
 			"colocated_css": (context.get("colocated_css") or "") + css,
@@ -51,3 +43,17 @@ def update_website_context(context):
 		# never break the login page
 		frappe.log_error(title="Premium UI: login styling skipped")
 		return None
+
+
+def mark_welcome(login_manager=None):
+	"""After a successful sign-in, leave a short-lived cookie so the desk plays the
+	welcome screen once. Never blocks login."""
+	try:
+		s = frappe.get_cached_doc("Premium UI Settings")
+		if not (s.enabled and s.get("enable_welcome_screen")):
+			return
+		cm = getattr(frappe.local, "cookie_manager", None)
+		if cm:
+			cm.set_cookie("pui_welcome", "1", max_age=120)
+	except Exception:
+		pass

@@ -190,25 +190,7 @@ frappe.provide("premium_ui");
 	premium_ui.apply_state = function (s) {
 		state.current = s;
 		apply_theme(s && s.theme, s && s.density, s && s.features);
-		remember_for_login(s && s.theme);
 	};
-
-	// The login page (same site, before sign-in) uses the last theme applied here, so a
-	// theme change shows up there too. Only colours are kept; previews are not saved.
-	function remember_for_login(theme) {
-		try {
-			const acc = (theme && theme.accent) || {};
-			const ok = (c) => typeof c === "string" && /^#[0-9a-f]{3,8}$/i.test(c);
-			if (ok(acc["--pui-primary"])) {
-				const a = ok(acc["--pui-accent"]) ? acc["--pui-accent"] : acc["--pui-primary"];
-				localStorage.setItem("pui_login_theme", JSON.stringify({ p: acc["--pui-primary"], a, on: acc["--pui-on-primary"] || "" }));
-			} else {
-				localStorage.removeItem("pui_login_theme");
-			}
-		} catch (e) {
-			/* storage may be blocked */
-		}
-	}
 
 	premium_ui.preview = function (theme, density) {
 		apply_theme(theme, density, state.current && state.current.features);
@@ -237,6 +219,24 @@ frappe.provide("premium_ui");
 	}
 	state.active = true;
 	premium_ui.apply_state(boot);
+	// Full width by default for everyone. Frappe's own "Toggle Full Width" still works and
+	// is remembered once a user changes it (Frappe reads this key when the desk starts).
+	// Switched off in the settings: only the value set here is taken back, never the user's own.
+	try {
+		const KEY = "container_fullwidth",
+			MINE = "pui_fullwidth_default";
+		if (premium_ui.feature("full_width")) {
+			if (localStorage.getItem(KEY) === null) {
+				localStorage.setItem(KEY, "true");
+				localStorage.setItem(MINE, "1");
+			}
+		} else if (localStorage.getItem(MINE)) {
+			if (localStorage.getItem(KEY) === "true") localStorage.removeItem(KEY);
+			localStorage.removeItem(MINE);
+		}
+	} catch (e) {
+		/* storage blocked: Frappe default */
+	}
 	// When the admin locks a theme, show its base mode (visual only, user's setting is untouched).
 	if (boot.locked && boot.theme) set_frappe_mode(boot.theme.mode, false);
 })();

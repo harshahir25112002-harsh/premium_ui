@@ -51,7 +51,7 @@ frappe.provide("premium_ui");
 	}
 
 	function enabled() {
-		return !!(premium_ui.is_active && premium_ui.is_active() && premium_ui.feature && premium_ui.feature("modern_workspace"));
+		return !!(premium_ui.is_active && premium_ui.is_active() && premium_ui.feature && premium_ui.feature("chart_colors"));
 	}
 
 	function themed(options) {
@@ -126,7 +126,13 @@ frappe.provide("premium_ui");
 	}
 
 	function PuiChart(element, options) {
-		const chart = new Original(element, themed(options));
+		let opts = options;
+		try {
+			opts = themed(options);
+		} catch (e) {
+			/* colouring is optional: draw with Frappe's own colours */
+		}
+		const chart = new Original(element, opts);
 		try {
 			remember(chart);
 		} catch (e) {

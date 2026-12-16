@@ -1,5 +1,5 @@
 // Premium UI: modern Desktop (home page).
-// Adds a greeting header above Frappe's own app grid and tints every app card
+// Adds a greeting header (date + greeting) above Frappe's own app grid and tints every app card
 // with its icon colour. Frappe's grid, folders, paging and Edit Layout are untouched.
 
 frappe.provide("premium_ui");
@@ -14,10 +14,6 @@ frappe.provide("premium_ui");
 	}
 	function locale() {
 		return frappe.boot.lang || undefined;
-	}
-	function hour12() {
-		const fmt = (frappe.boot.sysdefaults && frappe.boot.sysdefaults.time_format) || "HH:mm:ss";
-		return /a/i.test(fmt);
 	}
 	function fmt(options) {
 		try {
@@ -45,145 +41,45 @@ frappe.provide("premium_ui");
 		return fmt({ weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date());
 	}
 
-	// ---- live clock (updates every second, stops when the Desktop is left) ----
-	function zone_label() {
-		const z = zone();
-		const browser = Intl.DateTimeFormat().resolvedOptions().timeZone;
-		if (!z || z === browser) return "";
-		try {
-			const part = fmt({ timeZoneName: "short" })
-				.formatToParts(new Date())
-				.find((p) => p.type === "timeZoneName");
-			return part ? part.value : z;
-		} catch (e) {
-			return z;
-		}
-	}
-
-	function start_clock(hero) {
-		const time_el = hero.querySelector(".pui-clock-time");
-		const ampm_el = hero.querySelector(".pui-clock-ampm");
+	// keep the greeting and date right if the page stays open past midnight / noon
+	function start_refresh(hero) {
 		const date_el = hero.querySelector(".pui-desk-date-text");
 		const hello_el = hero.querySelector(".pui-desk-greet");
-		const f = fmt({ hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: hour12() });
-		let last_date = "";
-		function tick() {
+		const tick = () => {
 			if (!hero.isConnected) return; // Desktop rebuilt or left: stop
-			const now = new Date();
-			const parts = f.formatToParts(now);
-			const get = (t) => (parts.find((p) => p.type === t) || {}).value || "";
-			time_el.textContent = `${get("hour")}:${get("minute")}:${get("second")}`;
-			ampm_el.textContent = get("dayPeriod");
-			const d = today();
-			if (d !== last_date) {
-				last_date = d;
-				date_el.textContent = d;
-				hello_el.textContent = greeting();
-			}
-			setTimeout(tick, 1000 - (Date.now() % 1000) + 5); // stay on the second boundary
-		}
-		tick();
+			date_el.textContent = today();
+			hello_el.textContent = greeting();
+			setTimeout(tick, 60000);
+		};
+		setTimeout(tick, 60000);
 	}
 
 	function add_hero(wrapper) {
 		if (!wrapper || wrapper.querySelector(".pui-desk-hero")) return;
 		const nav = wrapper.querySelector(".desktop-navbar");
-		const shortcut = frappe.utils.is_mac() ? "⌘K" : "Ctrl+K";
-		const count = wrapper.querySelectorAll(
-			".desktop-container > .icons-container > .icons > .desktop-icon:not(.add-new-icon)"
-		).length;
 		const hero = document.createElement("section");
 		hero.className = "pui-desk-hero";
 		hero.innerHTML = `
 			<div class="pui-desk-hero-text">
 				<div class="pui-desk-meta">
 					<span class="pui-desk-date">${frappe.utils.icon("calendar", "sm")}<span class="pui-desk-date-text">${esc(today())}</span></span>
-					<span class="pui-desk-clock" role="timer" aria-live="off">
-						<span class="pui-clock-dot" aria-hidden="true"></span>
-						<span class="pui-clock-time"></span>
-						<span class="pui-clock-ampm"></span>
-						${zone_label() ? `<span class="pui-clock-zone">${esc(zone_label())}</span>` : ""}
-					</span>
 				</div>
 				<h1 class="pui-desk-hello"><span class="pui-desk-greet">${esc(greeting())}</span>, <span class="pui-desk-name">${esc(first_name())}</span></h1>
-				<p class="pui-desk-sub">${esc(
-					count ? __("{0} apps ready. Where do you want to go?", [count]) : __("Where do you want to go?")
-				)}</p>
-			</div>
-			<button type="button" class="pui-desk-search" aria-label="${esc(__("Search"))}">
-				<span class="pui-desk-search-ic">${frappe.utils.icon("search", "md")}</span>
-				<span class="pui-desk-search-text">${esc(__("Search apps, documents, reports…"))}</span>
-				<kbd>${esc(shortcut)}</kbd>
-			</button>`;
-		hero.querySelector(".pui-desk-search").addEventListener("click", () => {
-			const native = wrapper.querySelector("#desktop-navbar-modal-search");
-			if (native) native.click();
-		});
+			</div>`;
 		if (nav) nav.after(hero);
 		else wrapper.prepend(hero);
-		start_clock(hero);
+		start_refresh(hero);
 
 		const home = document.createElement("section");
 		home.className = "pui-home";
 		home.innerHTML = `
-			<div class="pui-today" aria-label="${esc(__("Today"))}"></div>
 			<div class="pui-recent" hidden>
 				<div class="pui-home-title">${frappe.utils.icon("history", "sm")}<span>${esc(__("Recently Opened"))}</span></div>
 				<div class="pui-recent-list"></div>
 			</div>`;
-		hero.after(home);
+		wrapper.append(home); // Recently Opened sits at the bottom of the page
 		home.dataset.loadedAt = Date.now();
 		load_home(home);
-	}
-
-	// ---------- Today strip ----------
-
-	// Same short form as Frappe's number cards (e.g. 3.9 L, 452.5 K) so big amounts fit.
-	function money(v, currency) {
-		try {
-			if (Math.abs(v) < 100000) return format_currency(v, currency);
-			const parts = frappe.utils.shorten_number(v, frappe.sys_defaults.country, 5).split(" ");
-			return format_currency(parseFloat(parts[0]), currency) + (parts[1] ? " " + parts[1] : "");
-		} catch (e) {
-			return String(v);
-		}
-	}
-	function money_full(v, currency) {
-		try {
-			return format_currency(v, currency);
-		} catch (e) {
-			return String(v);
-		}
-	}
-
-	function render_today(box, data) {
-		const cards = (data && data.cards) || [];
-		if (!cards.length) {
-			box.remove();
-			return;
-		}
-		box.innerHTML = cards
-			.map(
-				(c, i) => `
-			<button type="button" class="pui-today-card" data-idx="${i}" style="--i:${i}"
-				title="${esc(c.label + ": " + (c.is_currency ? money_full(c.value, data.currency) : c.value) + (data.company ? " · " + data.company : ""))}">
-				<span class="pui-today-ic">${frappe.utils.icon(c.icon, "md")}</span>
-				<span class="pui-today-body">
-					<span class="pui-today-label">${esc(c.label)}</span>
-					<span class="pui-today-value">${esc(c.is_currency ? money(c.value, data.currency) : format_number(c.value, null, 0))}</span>
-					<span class="pui-today-caption">${esc(c.caption)}</span>
-				</span>
-			</button>`
-			)
-			.join("");
-		box.querySelectorAll(".pui-today-card").forEach((el) => {
-			const c = cards[+el.dataset.idx];
-			el.addEventListener("click", () => {
-				frappe.route_options = c.route_options || {};
-				frappe.set_route("List", c.doctype);
-			});
-			if (premium_ui.count_up) premium_ui.count_up(el.querySelector(".pui-today-value"));
-		});
 	}
 
 	// ---------- Recently Opened ----------
@@ -251,13 +147,6 @@ frappe.provide("premium_ui");
 	}
 
 	function load_home(home) {
-		const today = home.querySelector(".pui-today");
-		today.innerHTML = (premium_ui.skeleton ? premium_ui.skeleton("pui-skel-today", 4) : "");
-		frappe
-			.xcall("premium_ui.desk_home.get_today_stats")
-			.then((d) => home.isConnected && render_today(today, d))
-			.catch(() => today.remove());
-
 		const stored = read_recent();
 		if (stored.length) {
 			frappe
@@ -332,24 +221,62 @@ frappe.provide("premium_ui");
 
 	premium_ui.enhance_desktop = enhance;
 
+	// The Desktop's own avatar menu (Frappe hides the navbar there): the same two entries
+	// the sidebar user menu has. Frappe fires "desktop_screen" just before it builds this
+	// menu and offers add_menu_item() for exactly this. Theme: administrators only;
+	// notes: anyone allowed to keep notes.
+	function add_avatar_items(desktop) {
+		if (!desktop || typeof desktop.add_menu_item !== "function") return;
+		if (!(premium_ui.is_active && premium_ui.is_active())) return;
+		if (frappe.user.has_role("System Manager")) {
+			desktop.add_menu_item({
+				icon: "palette",
+				label: __("Premium Theme"),
+				onClick: () => premium_ui.open_theme_switcher(),
+			});
+		}
+		if (premium_ui.can_use_notes && premium_ui.can_use_notes()) {
+			desktop.add_menu_item({
+				icon: "sticky-note",
+				label: __("My Notes"),
+				onClick: () => premium_ui.open_notes(),
+			});
+		}
+	}
+
+	// Frappe 16.0 to 16.3 do not fire "desktop_screen": try for a few seconds until the
+	// Desktop is drawn (enhance() does nothing twice, so later versions lose nothing).
+	function ensure() {
+		if (frappe.get_route && frappe.get_route()[0]) return;
+		let tries = 0;
+		const tick = () => {
+			if (!premium_ui.feature("modern_desktop")) return;
+			enhance();
+			if (!document.querySelector("#page-desktop .pui-desk-hero") && tries++ < 20) setTimeout(tick, 200);
+		};
+		tick();
+	}
+
 	if (!(premium_ui.is_active && premium_ui.is_active())) return;
 	$(document).on("form-load form-refresh", (e, frm) => remember(frm));
 	// Frappe fires this every time the Desktop page is (re)built.
-	$(document).on("desktop_screen", () => setTimeout(enhance, 0));
+	$(document).on("desktop_screen", (e, data) => {
+		add_avatar_items(data && data.desktop);
+		setTimeout(enhance, 0);
+	});
 	$(document).on("pui-theme-applied", () => setTimeout(enhance, 0));
 	frappe.router &&
 		frappe.router.on("change", () => {
 			if (frappe.get_route()[0]) return;
 			setTimeout(() => {
-				enhance();
-				// coming back to the Desktop: refresh the numbers and recent list
+				ensure();
+				// coming back to the Desktop: refresh the recent list
 				const home = document.querySelector("#page-desktop .pui-home");
 				if (home && home.dataset.loadedAt && Date.now() - home.dataset.loadedAt > 30000) {
 					home.dataset.loadedAt = Date.now();
-					home.querySelector(".pui-today") || home.prepend(Object.assign(document.createElement("div"), { className: "pui-today" }));
 					load_home(home);
 				}
 			}, 50);
 		});
-	$(() => setTimeout(enhance, 300));
+	$(() => setTimeout(ensure, 300));
 })();

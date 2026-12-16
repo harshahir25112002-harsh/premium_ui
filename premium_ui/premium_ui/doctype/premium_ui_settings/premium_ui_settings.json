@@ -10,35 +10,32 @@
   "theme_section",
   "default_theme",
   "default_density",
-  "column_break_theme",
-  "allow_user_theme",
-  "lock_theme",
   "features_section",
   "enable_premium_buttons",
   "enable_premium_forms",
   "enable_advanced_list",
   "column_break_features",
   "enable_grid_view",
-  "enable_app_launcher",
-  "column_break_features_2",
   "enable_sticky_notes",
-  "enable_language_switcher",
   "desk_section",
   "enable_modern_sidebar",
   "enable_modern_desktop",
   "enable_modern_workspace",
   "enable_motion",
   "enable_skeletons",
+  "enable_count_up",
+  "enable_full_width",
   "column_break_desk",
   "enable_quick_actions",
+  "enable_workspace_buttons",
+  "enable_chart_colors",
+  "enable_loading_splash",
   "quick_actions_section",
   "quick_actions",
   "login_section",
   "enable_login_page",
   "enable_login_captcha",
-  "column_break_login",
-  "login_style",
-  "login_tagline"
+  "enable_welcome_screen"
  ],
  "fields": [
   {
@@ -60,39 +57,21 @@
   {
    "fieldname": "theme_section",
    "fieldtype": "Section Break",
-   "label": "Themes"
+   "label": "Theme"
   },
   {
-   "description": "Theme used for users who have not picked their own (and for everyone when the theme is locked).",
+   "description": "Chosen by an administrator. Every user and the login page use this theme. Administrators can also change it from the user menu \u2192 Premium Theme.",
    "fieldname": "default_theme",
    "fieldtype": "Link",
-   "label": "Default Theme",
+   "label": "Theme for Everyone",
    "options": "UI Theme"
   },
   {
    "default": "Comfortable",
    "fieldname": "default_density",
    "fieldtype": "Select",
-   "label": "Default Density",
+   "label": "Density",
    "options": "Comfortable\nCompact\nSpacious"
-  },
-  {
-   "fieldname": "column_break_theme",
-   "fieldtype": "Column Break"
-  },
-  {
-   "default": "1",
-   "description": "Users can choose their own theme from the user menu (Premium Theme).",
-   "fieldname": "allow_user_theme",
-   "fieldtype": "Check",
-   "label": "Allow Users to Choose Theme"
-  },
-  {
-   "default": "0",
-   "description": "Force the Default Theme for everyone. Users' own choices are kept and come back when unlocked.",
-   "fieldname": "lock_theme",
-   "fieldtype": "Check",
-   "label": "Lock Default Theme for Everyone"
   },
   {
    "fieldname": "features_section",
@@ -133,17 +112,6 @@
    "description": "Adds a List / Grid toggle to every list. Each user's choice is remembered per DocType."
   },
   {
-   "fieldname": "enable_app_launcher",
-   "fieldtype": "Check",
-   "label": "App Launcher",
-   "default": "1",
-   "description": "Full-screen grid of all apps and workspaces with search (user menu \u2192 App Launcher)."
-  },
-  {
-   "fieldname": "column_break_features_2",
-   "fieldtype": "Column Break"
-  },
-  {
    "fieldname": "enable_sticky_notes",
    "fieldtype": "Check",
    "label": "Sticky Notes",
@@ -151,44 +119,38 @@
    "description": "Private colour-coded notes, optionally linked to a document (user menu \u2192 My Notes)."
   },
   {
-   "fieldname": "enable_language_switcher",
-   "fieldtype": "Check",
-   "label": "Language Switcher",
-   "default": "1",
-   "description": "Users change their language from the user menu. RTL languages switch the layout automatically."
-  },
-  {
    "fieldname": "desk_section",
    "fieldtype": "Section Break",
    "label": "Desk Experience",
-   "description": "Modern sidebar: floating panel, collapsed icon dock (Ctrl+/ toggles), sliding active highlight."
+   "description": "Each part can be switched off on its own. Off = Frappe's standard look for that part."
   },
   {
    "fieldname": "enable_modern_sidebar",
    "fieldtype": "Check",
    "label": "Modern Sidebar",
-   "default": "1"
+   "default": "1",
+   "description": "Modern sidebar: floating panel, collapsed icon dock (Ctrl+/ toggles), sliding active highlight."
   },
   {
    "fieldname": "enable_modern_desktop",
    "fieldtype": "Check",
    "label": "Modern Desktop",
    "default": "1",
-   "description": "Home page with greeting, live clock, Today numbers, Recently Opened and glowing app cards."
+   "description": "Home page with a greeting, the date and Recently Opened at the bottom."
   },
   {
    "fieldname": "enable_modern_workspace",
    "fieldtype": "Check",
    "label": "Modern Dashboards",
    "default": "1",
-   "description": "Workspace and dashboard pages: number cards and link cards with coloured icons, theme-coloured charts that grow in, polished headings. Applies to every card and chart automatically, including new ones."
+   "description": "Workspace and dashboard pages: number cards and link cards with coloured icons, polished headings. Applies to every card automatically, including new ones."
   },
   {
    "fieldname": "enable_motion",
    "fieldtype": "Check",
    "label": "Smooth Animations",
    "default": "1",
-   "description": "Soft page/card transitions and numbers that count up on dashboards. Users with 'reduce motion' set in their system never see them."
+   "description": "Soft page and card transitions. Users with 'reduce motion' set in their system never see them."
   },
   {
    "fieldname": "enable_skeletons",
@@ -196,6 +158,20 @@
    "label": "Loading Skeletons",
    "default": "1",
    "description": "Soft shimmering placeholders instead of 'Loading...' text while cards, charts and lists load."
+  },
+  {
+   "fieldname": "enable_count_up",
+   "fieldtype": "Check",
+   "label": "Animated Numbers",
+   "default": "1",
+   "description": "Number cards count up when a page opens."
+  },
+  {
+   "fieldname": "enable_full_width",
+   "fieldtype": "Check",
+   "label": "Full Width by Default",
+   "default": "1",
+   "description": "Pages use the full screen width. Each user can still change it with Toggle Full Width."
   },
   {
    "fieldname": "column_break_desk",
@@ -206,7 +182,28 @@
    "fieldtype": "Check",
    "label": "Quick Actions",
    "default": "1",
-   "description": "A lightning button in the sidebar that pops out the shortcuts below. Users only see actions they have permission for."
+   "description": "A lightning button at the top of the sidebar that opens the shortcuts below. Users only see shortcuts they have permission for."
+  },
+  {
+   "fieldname": "enable_workspace_buttons",
+   "fieldtype": "Check",
+   "label": "Quick New Buttons on Workspaces",
+   "default": "1",
+   "description": "New-document buttons at the top right of module pages (Selling, Buying, Stock...). Only shown for documents the user is allowed to create."
+  },
+  {
+   "fieldname": "enable_chart_colors",
+   "fieldtype": "Check",
+   "label": "Charts in Theme Colour",
+   "default": "1",
+   "description": "Dashboard charts use the theme's colours."
+  },
+  {
+   "fieldname": "enable_loading_splash",
+   "fieldtype": "Check",
+   "label": "Themed Loading Screen",
+   "default": "1",
+   "description": "The loading screen before the desk opens uses the theme's colours."
   },
   {
    "fieldname": "quick_actions_section",
@@ -231,38 +228,26 @@
    "fieldtype": "Check",
    "label": "Modern Login Page",
    "default": "1",
-   "description": "Glass login card on an animated gradient in your default theme's colours. Login itself works exactly as before."
+   "description": "Light login page in the theme colours."
   },
   {
    "fieldname": "enable_login_captcha",
    "fieldtype": "Check",
    "label": "Captcha on Login",
    "default": "1",
-   "description": "Users must type a picture code to log in with a password. Checked on the server. Note: scripts or apps that log in with username and password through the API will also need it; API keys and tokens are not affected."
+   "description": "Users type a 4-digit picture code to log in with a password. Checked on the server."
   },
   {
-   "fieldname": "column_break_login",
-   "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "login_style",
-   "fieldtype": "Select",
-   "label": "Login Style",
-   "options": "Light\nDark",
-   "default": "Light",
-   "depends_on": "enable_login_page"
-  },
-  {
-   "fieldname": "login_tagline",
-   "fieldtype": "Data",
-   "label": "Login Tagline",
-   "depends_on": "enable_login_page",
-   "description": "Optional line under the title, e.g. 'Your business, beautifully organised.'"
+   "fieldname": "enable_welcome_screen",
+   "fieldtype": "Check",
+   "label": "Welcome Screen after Login",
+   "default": "1",
+   "description": "A short welcome animation right after signing in."
   }
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-12-14 18:25:54.864790",
+ "modified": "2026-12-16 15:26:28.339328",
  "modified_by": "Administrator",
  "module": "Premium UI",
  "name": "Premium UI Settings",

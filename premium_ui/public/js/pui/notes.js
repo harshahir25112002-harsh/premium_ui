@@ -72,8 +72,12 @@ frappe.provide("premium_ui");
 		$panel = null;
 	}
 
+	// Notes are on in the settings and the user's roles allow keeping notes.
+	premium_ui.can_use_notes = () =>
+		premium_ui.feature("sticky_notes") && !!(frappe.model && frappe.model.can_create("UI Sticky Note"));
+
 	premium_ui.open_notes = function () {
-		if (!premium_ui.feature("sticky_notes")) return;
+		if (!premium_ui.can_use_notes()) return;
 		if ($panel) return close();
 		$panel = $(`
 			<aside class="pui-notes-panel" aria-label="${esc(__("My Notes"))}">

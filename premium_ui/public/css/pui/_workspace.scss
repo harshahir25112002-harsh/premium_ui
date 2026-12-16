@@ -54,8 +54,8 @@ html[data-pui-on][data-pui-workspace] {
 	.widget.number-widget-box {
 		position: relative;
 		overflow: hidden;
-		min-height: 120px;
-		padding: 16px 18px;
+		min-height: 100px;
+		padding: 13px 16px;
 		&::before {
 			content: "";
 			position: absolute;
@@ -138,11 +138,11 @@ html[data-pui-on][data-pui-workspace] {
 
 	// ---------- link cards (Masters & Reports) ----------
 	.widget.links-widget-box {
-		padding: 18px;
+		padding: 14px 16px;
 		.widget-head {
 			align-items: center;
-			margin-bottom: 10px;
-			padding-bottom: 12px;
+			margin-bottom: 6px;
+			padding-bottom: 9px;
 			border-bottom: 1px dashed color-mix(in srgb, var(--border-color) 90%, transparent);
 		}
 		.pui-w-ic {
@@ -163,7 +163,7 @@ html[data-pui-on][data-pui-workspace] {
 			display: flex;
 			align-items: center;
 			margin: 0 -10px;
-			padding: 6px 10px;
+			padding: 4px 10px;
 			border-radius: 10px;
 			color: var(--text-color);
 			transition: background-color 0.18s ease, color 0.18s ease, padding 0.18s ease;
@@ -211,7 +211,7 @@ html[data-pui-on][data-pui-workspace] {
 
 	// ---------- charts ----------
 	.widget.dashboard-widget-box {
-		padding: 18px 18px 10px;
+		padding: 14px 16px 6px;
 		.widget-title {
 			font-size: 15px;
 			font-weight: 700;
@@ -335,5 +335,29 @@ html[data-pui-on][data-pui-workspace] {
 		.region-fill {
 			animation: pui-fade 0.8s ease-out backwards;
 		}
+	}
+}
+
+// ---------- "New ..." buttons at the top right of module pages ----------
+html[data-pui-on] .page-actions > .pui-ws-actions {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-inline-end: 8px;
+	&[hidden] {
+		display: none;
+	}
+	.pui-ws-new {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		white-space: nowrap;
+		svg {
+			margin: 0;
+		}
+	}
+	// a phone has no room for a row of buttons: Frappe's own menu stays
+	@media (max-width: 767px) {
+		display: none;
 	}
 }

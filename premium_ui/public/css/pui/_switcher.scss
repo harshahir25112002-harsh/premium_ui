@@ -148,7 +148,7 @@
 		display: none;
 		align-items: center;
 		justify-content: center;
-		background: var(--primary, var(--gray-900));
+		background: var(--pui-fill, var(--primary, var(--gray-900)));
 		--icon-stroke: var(--pui-on-primary, #fff);
 	}
 	&.selected .pui-check {

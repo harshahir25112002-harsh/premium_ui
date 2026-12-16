@@ -11,3 +11,5 @@ premium_ui.patches.v0_6.enable_home_and_login
 premium_ui.patches.v0_7.enable_modern_workspace
 # Patches added in this section will be executed after doctypes are migrated
 premium_ui.patches.v0_8.enable_login_captcha
+premium_ui.patches.v0_9.admin_theme_for_everyone
+premium_ui.patches.v0_9.feature_switches_on

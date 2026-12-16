@@ -93,7 +93,7 @@ frappe.provide("premium_ui");
 	};
 
 	const LV = frappe.views && frappe.views.ListView;
-	if (LV && !LV.prototype.__pui_wrapped) {
+	if (LV && LV.prototype && typeof LV.prototype.render === "function" && !LV.prototype.__pui_wrapped) {
 		const original_render = LV.prototype.render;
 		LV.prototype.render = function (...args) {
 			const result = original_render.apply(this, args);

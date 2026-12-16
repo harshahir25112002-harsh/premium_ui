@@ -95,7 +95,9 @@ frappe.provide("premium_ui");
 		const r = btn.getBoundingClientRect();
 		const rtl = frappe.utils.is_rtl();
 		const pop = $pop[0];
-		const top = Math.max(12, Math.min(r.bottom - pop.offsetHeight, window.innerHeight - pop.offsetHeight - 12));
+		// opens beside the button: downwards from a top button, upwards from a bottom one
+		const want = btn.classList.contains("pui-qa-top") ? r.top : r.bottom - pop.offsetHeight;
+		const top = Math.max(12, Math.min(want, window.innerHeight - pop.offsetHeight - 12));
 		pop.style.top = top + "px";
 		if (rtl) pop.style.right = window.innerWidth - r.left + 12 + "px";
 		else pop.style.left = Math.min(r.right + 12, window.innerWidth - pop.offsetWidth - 12) + "px";
@@ -109,10 +111,14 @@ frappe.provide("premium_ui");
 		if (first) first.focus({ preventScroll: true });
 	}
 
+	// The button sits at the top, right under Search / Notification (falls back to the
+	// sidebar bottom on a Frappe build without that block).
 	function ensure_button() {
+		const top = document.querySelector(".body-sidebar .standard-items-sections");
 		const bottom = document.querySelector(".body-sidebar .body-sidebar-bottom");
-		if (!bottom) return;
-		let btn = bottom.querySelector(".pui-qa-btn");
+		const host = top || bottom;
+		if (!host) return;
+		let btn = document.querySelector(".body-sidebar .pui-qa-btn");
 		const want = actions().length > 0;
 		if (!want) {
 			if (btn) btn.remove();
@@ -133,7 +139,12 @@ frappe.provide("premium_ui");
 			e.stopPropagation();
 			open_pop(btn);
 		});
-		bottom.prepend(btn);
+		if (top) {
+			btn.classList.add("pui-qa-top");
+			top.append(btn);
+		} else {
+			bottom.prepend(btn);
+		}
 	}
 
 	premium_ui.open_quick_actions = function () {

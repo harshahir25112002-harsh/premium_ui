@@ -9,6 +9,9 @@ html[data-pui-on] {
 		height: 36px;
 		padding: 0 10px;
 		margin-bottom: 10px;
+		&.pui-qa-top {
+			margin: 8px 0 6px;
+		}
 		border: 0;
 		border-radius: 12px;
 		color: var(--pui-on-primary, #fff);
@@ -16,8 +19,8 @@ html[data-pui-on] {
 		font-weight: 600;
 		background: linear-gradient(
 			135deg,
-			var(--pui-primary, var(--primary)),
-			var(--pui-accent, var(--pui-primary, var(--primary)))
+			var(--pui-fill, var(--pui-primary, var(--primary))),
+			color-mix(in srgb, var(--pui-fill, var(--pui-primary, var(--primary))) 78%, #000)
 		);
 		box-shadow: 0 8px 18px -8px color-mix(in srgb, var(--pui-primary, var(--primary)) 70%, transparent),
 			inset 0 1px 0 rgba(255, 255, 255, 0.25);

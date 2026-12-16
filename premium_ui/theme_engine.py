@@ -69,16 +69,99 @@ def _rgb(hex_color):
 	return tuple(int(h[i : i + 2], 16) for i in (0, 2, 4))
 
 
-def readable_text_on(hex_color):
-	"""White or near-black text, whichever has better contrast on the colour."""
+def _hex(rgb):
+	return "#" + "".join(f"{max(0, min(255, round(c))):02x}" for c in rgb)
 
+
+def luminance(hex_color):
 	def channel(c):
 		c = c / 255
 		return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
 
 	r, g, b = (channel(c) for c in _rgb(hex_color))
-	lum = 0.2126 * r + 0.7152 * g + 0.0722 * b
-	return "#111827" if lum > 0.45 else "#ffffff"
+	return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def contrast(a, b):
+	"""WCAG contrast ratio between two hex colours (1 to 21)."""
+	la, lb = luminance(a), luminance(b)
+	return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
+
+
+def mix(a, b, weight_a):
+	"""Blend two hex colours; weight_a is a's share (0 to 1)."""
+	ra, rb = _rgb(a), _rgb(b)
+	return _hex(x * weight_a + y * (1 - weight_a) for x, y in zip(ra, rb))
+
+
+def readable(color, backgrounds, target=4.5):
+	"""Nudge a colour darker (on light backgrounds) or lighter (on dark ones) until it reaches
+	the target contrast on every background. Keeps the hue, so the theme still looks the same."""
+	backgrounds = [b for b in backgrounds if b]
+	if not backgrounds:
+		return color
+	dark_bg = sum(luminance(b) for b in backgrounds) / len(backgrounds) < 0.18
+	toward = "#ffffff" if dark_bg else "#000000"
+	out = color
+	for step in range(0, 101, 4):
+		out = mix(toward, color, step / 100)
+		if min(contrast(out, b) for b in backgrounds) >= target:
+			return out
+	return out
+
+
+def readable_text_on(hex_color):
+	"""White or near-black text, whichever is easier to read on the colour."""
+	return "#ffffff" if contrast("#ffffff", hex_color) >= contrast("#111827", hex_color) else "#111827"
+
+
+# Frappe's own base colours, used when a theme leaves them empty.
+FRAPPE_BASE = {
+	"light": {"bg": "#f8f8f8", "surface": "#ffffff", "sidebar": "#f8f8f8"},
+	"dark": {"bg": "#171717", "surface": "#1c1c1c", "sidebar": "#171717"},
+}
+
+
+def readable_colours(t, mode):
+	"""Every theme colour that carries text, adjusted so it can always be read.
+	Returns (fixed palette fields, primary info)."""
+	base = FRAPPE_BASE[mode]
+	bg = clean_color(t.get("background_color")) or base["bg"]
+	surface = clean_color(t.get("surface_color")) or base["surface"]
+	sidebar = clean_color(t.get("sidebar_color")) or bg
+	grounds = [bg, surface]
+	fixed = {}
+	for field, target in (("heading_color", 7), ("text_color", 7), ("muted_text_color", 4.6)):
+		c = clean_color(t.get(field))
+		if c:
+			fixed[field] = readable(c, grounds + ([sidebar] if not clean_color(t.get("sidebar_text_color")) else []), target)
+	st = clean_color(t.get("sidebar_text_color"))
+	if st:
+		# muted sidebar text is this colour at 70%, so aim high
+		fixed["sidebar_text_color"] = readable(st, [sidebar], 8)
+
+	primary = clean_color(t.get("primary_color"))
+	if not primary:
+		return fixed, None
+	if mode == "light":
+		ink = readable(primary, ["#ffffff", surface, bg], 4.5)
+		fill = ink
+	else:
+		ink = readable(primary, [surface, bg], 4.5)
+		fill = primary
+	on = clean_color(t.get("primary_text_color"))
+	if not on or contrast(on, fill) < 4.5:
+		on = readable_text_on(fill)
+		if contrast(on, fill) < 4.5:
+			fill = readable(fill, ["#ffffff"], 4.5)
+			on = "#ffffff"
+	# active menu item: primary-coloured text on a light tint of the primary
+	if st:
+		strong = readable(ink, [surface, bg], 4.6)  # coloured sidebar uses its own text colour
+	else:
+		pill = mix(primary, sidebar, 0.16)
+		strong = readable(ink, [pill, sidebar, surface], 4.6)
+	return fixed, {"brand": primary, "ink": ink, "fill": fill, "on": on, "strong": strong}
 
 
 def build_payload(theme):
@@ -86,41 +169,51 @@ def build_payload(theme):
 	from frappe.model.document import Document
 
 	t = theme.as_dict() if isinstance(theme, Document) else frappe._dict(theme)
+	mode = "dark" if t.get("base_mode") == "Dark" else "light"
+	fixed, pc = readable_colours(t, mode)
 
 	palette = {}
 	for field, var_names in PALETTE_VARS.items():
-		c = clean_color(t.get(field))
+		c = fixed.get(field) or clean_color(t.get(field))
 		if c:
 			for v in var_names:
 				palette[v] = c
 
 	accent = {}
 	primary = clean_color(t.get("primary_color"))
-	if primary:
-		on_primary = clean_color(t.get("primary_text_color")) or readable_text_on(primary)
+	if pc:
+		# ink: primary as text / links (readable on the page); fill: behind on-primary text
 		accent.update(
 			{
-				"--primary": primary,
-				"--primary-color": primary,
-				"--btn-primary": primary,
-				"--pui-primary": primary,
-				"--pui-on-primary": on_primary,
-				"--focus-default": f"0 0 0 2px color-mix(in srgb, {primary} 35%, transparent)",
+				"--primary": pc["ink"],
+				"--primary-color": pc["ink"],
+				"--btn-primary": pc["fill"],
+				"--pui-primary": pc["ink"],
+				"--pui-fill": pc["fill"],
+				"--pui-brand": pc["brand"],
+				"--pui-primary-strong": pc["strong"],
+				"--pui-on-primary": pc["on"],
+				"--focus-default": f"0 0 0 2px color-mix(in srgb, {pc['brand']} 35%, transparent)",
 			}
 		)
-	accent["--pui-accent"] = clean_color(t.get("accent_color")) or primary or "var(--primary)"
+	# One colour family only: the "accent" is a lighter (light themes) or deeper (dark themes)
+	# shade of the theme's own colour, never a second hue.
+	if pc:
+		accent["--pui-accent"] = mix(pc["brand"], "#ffffff" if mode == "light" else "#000000", 0.78)
+	else:
+		accent["--pui-accent"] = "var(--primary)"
 	accent.update(RADIUS.get(t.get("border_radius"), {}))
 	if t.get("shadow") in SHADOW:
 		accent["--pui-shadow"] = SHADOW[t.get("shadow")]
 	if t.get("font_family") in FONTS:
 		accent["--font-stack"] = FONTS[t.get("font_family")]
 
-	sidebar_text = clean_color(t.get("sidebar_text_color"))
+	sidebar_text = fixed.get("sidebar_text_color") or clean_color(t.get("sidebar_text_color"))
 
 	return {
 		"name": t.get("name") or t.get("theme_name"),
 		"label": t.get("theme_name") or t.get("name"),
-		"mode": "dark" if t.get("base_mode") == "Dark" else "light",
+		"mode": mode,
 		"button_style": t.get("button_style") if t.get("button_style") in BUTTON_STYLES else "Solid",
 		"form_style": t.get("form_style") if t.get("form_style") in FORM_STYLES else "Clean",
 		"has_primary": bool(primary),
@@ -130,9 +223,9 @@ def build_payload(theme):
 		"sidebar": {
 			"text": sidebar_text,
 			# what text inside sidebar menus should go back to
-			"reset_text": clean_color(t.get("text_color")),
-			"reset_heading": clean_color(t.get("heading_color")),
-			"reset_muted": clean_color(t.get("muted_text_color")),
+			"reset_text": fixed.get("text_color") or clean_color(t.get("text_color")),
+			"reset_heading": fixed.get("heading_color") or clean_color(t.get("heading_color")),
+			"reset_muted": fixed.get("muted_text_color") or clean_color(t.get("muted_text_color")),
 			"reset_control": clean_color(t.get("control_bg")),
 		}
 		if sidebar_text

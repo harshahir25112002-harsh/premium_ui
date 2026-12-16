@@ -159,7 +159,7 @@ class PremiumThemeStudio {
 		this.loaded_is_standard = false;
 		this.loader.set_value(name);
 		frappe.show_alert({ message: __("Theme {0} saved", [name]), indicator: "green" });
-		frappe.confirm(__("Use {0} as your theme now?", [name.bold()]), () => {
+		frappe.confirm(__("Apply {0} for everyone now?", [name.bold()]), () => {
 			this.previewing = false;
 			premium_ui.save_preference(name);
 		});

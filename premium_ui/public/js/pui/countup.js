@@ -89,7 +89,7 @@ frappe.provide("premium_ui");
 			: null;
 
 	premium_ui.count_up = function (el) {
-		if (!el || !premium_ui.feature("motion") || reduce()) return;
+		if (!el || !premium_ui.feature("count_up") || reduce()) return;
 		if (io) io.observe(el);
 		else animate(el);
 	};
@@ -99,6 +99,7 @@ frappe.provide("premium_ui");
 		if (!NC) return false;
 		if (NC.prototype.__pui_wrapped) return true;
 		const original = NC.prototype.render_number;
+		if (typeof original !== "function") return true; // renamed in a later Frappe: skip, never break cards
 		NC.prototype.render_number = function (...args) {
 			const result = original.apply(this, args);
 			try {
@@ -117,7 +118,7 @@ frappe.provide("premium_ui");
 	// numbers on the page being shown (only ones that already finished animating).
 	function replay() {
 		const page = frappe.container && frappe.container.page;
-		if (!page || !premium_ui.feature("motion") || reduce()) return;
+		if (!page || !premium_ui.feature("count_up") || reduce()) return;
 		page.querySelectorAll("[data-pui-final]").forEach((el) => {
 			if (el.classList.contains("pui-counting") || el.textContent !== el.dataset.puiFinal) return;
 			delete el.dataset.puiFinal;

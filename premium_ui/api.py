@@ -22,13 +22,6 @@ def _is_admin():
 	return "System Manager" in frappe.get_roles()
 
 
-def _get_pref(user=None):
-	user = user or frappe.session.user
-	if frappe.db.exists("UI User Preference", user):
-		return frappe.db.get_value("UI User Preference", user, ["theme", "density"], as_dict=True)
-	return frappe._dict()
-
-
 def _theme_row(name):
 	if not name:
 		return None
@@ -62,38 +55,34 @@ def _quick_actions(s):
 
 def resolve_for_user(user=None):
 	"""Settings + the theme this user should see right now."""
+	# One look for everyone: only an administrator chooses the theme and density.
 	s = _settings()
-	pref = _get_pref(user)
-	locked = bool(s.lock_theme)
-	allow = bool(s.allow_user_theme) and not locked
-
-	theme_name = s.default_theme
-	if allow and pref.get("theme"):
-		theme_name = pref.theme
-	row = _theme_row(theme_name) or _theme_row(s.default_theme)
-
-	density = pref.get("density") if pref.get("density") in DENSITIES else (s.default_density or "Comfortable")
+	row = _theme_row(s.default_theme)
+	density = s.default_density if s.default_density in DENSITIES else "Comfortable"
 	return frappe._dict(
 		enabled=bool(s.enabled),
-		locked=locked,
-		allow_user_theme=allow,
+		locked=True,
+		allow_user_theme=False,
 		default_theme=s.default_theme,
-		user_theme=pref.get("theme"),
 		density=density,
 		features=frappe._dict(
 			buttons=bool(s.enable_premium_buttons),
 			forms=bool(s.enable_premium_forms),
 			advanced_list=bool(s.enable_advanced_list),
 			grid_view=bool(s.enable_grid_view),
-			app_launcher=bool(s.enable_app_launcher),
 			sticky_notes=bool(s.enable_sticky_notes),
-			language_switcher=bool(s.enable_language_switcher),
 			modern_sidebar=bool(s.get("enable_modern_sidebar")),
 			modern_desktop=bool(s.get("enable_modern_desktop")),
 			modern_workspace=bool(s.get("enable_modern_workspace")),
 			skeletons=bool(s.get("enable_skeletons")),
 			motion=bool(s.get("enable_motion")),
 			quick_actions=bool(s.get("enable_quick_actions")),
+			workspace_buttons=bool(s.get("enable_workspace_buttons")),
+			chart_colors=bool(s.get("enable_chart_colors")),
+			count_up=bool(s.get("enable_count_up")),
+			full_width=bool(s.get("enable_full_width")),
+			loading_splash=bool(s.get("enable_loading_splash")),
+			welcome_screen=bool(s.get("enable_welcome_screen")),
 		),
 		quick_actions=_quick_actions(s),
 		theme=build_payload(row) if row else None,
@@ -112,42 +101,19 @@ def get_switcher_data():
 
 
 @frappe.whitelist()
-def save_preference(theme=None, density=None):
-	if frappe.session.user == "Guest":
-		frappe.throw(_("Not permitted"), frappe.PermissionError)
-	s = _settings()
+def apply_for_everyone(theme=None, density=None):
+	"""Administrator only: the chosen theme (and density) becomes the look for every user
+	and for the login page."""
+	frappe.only_for("System Manager")
+	s = frappe.get_doc("Premium UI Settings")
 	if theme:
-		if s.lock_theme and not _is_admin():
-			frappe.throw(_("The theme is locked by your administrator."))
-		if not s.allow_user_theme and not _is_admin():
-			frappe.throw(_("Choosing your own theme is turned off by your administrator."))
 		if not frappe.db.exists("UI Theme", {"name": theme, "enabled": 1}):
 			frappe.throw(_("Theme {0} not found").format(theme))
-	if density and density not in DENSITIES:
-		frappe.throw(_("Invalid density"))
-
-	user = frappe.session.user
-	if frappe.db.exists("UI User Preference", user):
-		doc = frappe.get_doc("UI User Preference", user)
-	else:
-		doc = frappe.new_doc("UI User Preference")
-		doc.user = user
-	if theme:
-		doc.theme = theme
+		s.default_theme = theme
 	if density:
-		doc.density = density
-	doc.save(ignore_permissions=True)
-	return resolve_for_user()
-
-
-@frappe.whitelist()
-def set_global_default(theme, lock=0):
-	frappe.only_for("System Manager")
-	if not frappe.db.exists("UI Theme", theme):
-		frappe.throw(_("Theme {0} not found").format(theme))
-	s = frappe.get_doc("Premium UI Settings")
-	s.default_theme = theme
-	s.lock_theme = 1 if frappe.utils.cint(lock) else 0
+		if density not in DENSITIES:
+			frappe.throw(_("Invalid density"))
+		s.default_density = density
 	s.save()
 	return resolve_for_user()
 
@@ -213,32 +179,6 @@ def get_theme_values(name):
 	return row
 
 
-# ---------------------------------------------------------------- Language
-
-
-@frappe.whitelist()
-def get_languages():
-	return {
-		"current": frappe.db.get_value("User", frappe.session.user, "language") or frappe.local.lang,
-		"languages": frappe.get_all(
-			"Language", filters={"enabled": 1}, fields=["name", "language_name"], order_by="language_name asc"
-		),
-	}
-
-
-@frappe.whitelist()
-def set_my_language(language):
-	if frappe.session.user == "Guest":
-		frappe.throw(_("Not permitted"), frappe.PermissionError)
-	if not _settings().enable_language_switcher:
-		frappe.throw(_("The language switcher is turned off."))
-	if not frappe.db.exists("Language", {"name": language, "enabled": 1}):
-		frappe.throw(_("Language {0} is not enabled").format(language))
-	frappe.db.set_value("User", frappe.session.user, "language", language)
-	frappe.clear_cache(user=frappe.session.user)
-	return language
-
-
 # ---------------------------------------------------------------- Sticky notes
 
 NOTE_COLORS = ("Yellow", "Green", "Blue", "Pink", "Purple", "Gray")
@@ -291,3 +231,53 @@ def delete_note(name):
 		frappe.throw(_("Not permitted"), frappe.PermissionError)
 	doc.delete()
 	return True
+
+
+# ---------------------------------------------------------------- Loading screen
+# Frappe shows a plain white page with the logo while the desk starts. This small
+# stylesheet (linked in the desk <head>, before that page is drawn) paints it in the
+# user's theme, so a refresh never flashes white. Any problem: empty CSS, stock look.
+
+
+def _splash_css():
+	if frappe.session.user == "Guest":
+		return ""
+	state = resolve_for_user()
+	if not (state.get("enabled") and state.features.get("loading_splash")):
+		return ""
+	theme = state.get("theme")
+	if not theme:
+		return ""
+	from premium_ui.theme_engine import FRAPPE_BASE, clean_color
+
+	mode = theme.get("mode") or "light"
+	bg = clean_color((theme.get("palette") or {}).get("--bg-color")) or FRAPPE_BASE[mode]["bg"]
+	brand = clean_color((theme.get("accent") or {}).get("--pui-brand")) or "#2563eb"
+	glow = f"color-mix(in srgb,{brand} {'14' if mode == 'light' else '24'}%,transparent)"
+	return (
+		f"html{{background:{bg};color-scheme:{mode}}}"
+		f"body>.splash{{position:fixed;inset:0;top:0;left:0;transform:none;-webkit-transform:none;z-index:1;"
+		f"display:flex;flex-direction:column;align-items:center;justify-content:center;"
+		f"background:radial-gradient(55% 45% at 50% 42%,{glow},transparent 70%),{bg}}}"
+		f"body>.splash img{{box-sizing:content-box;max-height:52px;max-width:180px!important;padding:22px 28px;"
+		f"border-radius:26px;background:#fff;box-shadow:0 0 0 8px color-mix(in srgb,{brand} 9%,transparent),"
+		f"0 26px 54px -22px color-mix(in srgb,{brand} 55%,transparent)}}"
+		f"body>.splash::after{{content:'';width:120px;height:3px;margin-top:28px;border-radius:3px;"
+		f"background:linear-gradient(90deg,transparent,{brand},transparent) 0 0/200% 100%;"
+		f"animation:pui-splash 1.1s linear infinite}}"
+		"@keyframes pui-splash{from{background-position:100% 0}to{background-position:-100% 0}}"
+		"@media (prefers-reduced-motion:reduce){body>.splash::after{animation:none}}"
+	)
+
+
+@frappe.whitelist(allow_guest=True, methods=["GET"])
+def splash_css():
+	try:
+		css = _splash_css()
+	except Exception:
+		css = ""
+	frappe.response["type"] = "download"
+	frappe.response["filename"] = "premium_ui_splash.css"
+	frappe.response["content_type"] = "text/css"
+	frappe.response["display_content_as"] = "inline"
+	frappe.response["filecontent"] = css

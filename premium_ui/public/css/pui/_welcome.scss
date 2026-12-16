@@ -1,0 +1,145 @@
+// Welcome screen after sign-in (see js/pui/welcome.js). Theme colours, one short
+// entrance, no looping work left behind: the element is removed after ~1.4 s.
+
+.pui-welcome-screen {
+	--ws-p: var(--pui-primary, #4f46e5);
+	--ws-a: var(--pui-accent, var(--ws-p));
+	position: fixed;
+	inset: 0;
+	z-index: 2000;
+	display: grid;
+	place-items: center;
+	overflow: hidden;
+	cursor: pointer;
+	background:
+		radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--ws-p) 16%, transparent), transparent 60%),
+		radial-gradient(90% 70% at 100% 100%, color-mix(in srgb, var(--ws-a) 14%, transparent), transparent 60%),
+		var(--bg-color, #f7f8fc);
+	transition: opacity 0.28s ease, visibility 0.28s;
+
+	&.is-leaving {
+		opacity: 0;
+		visibility: hidden;
+	}
+
+	.pui-ws-glow {
+		position: absolute;
+		width: 520px;
+		height: 520px;
+		border-radius: 50%;
+		background: radial-gradient(circle, color-mix(in srgb, var(--ws-p) 30%, transparent), transparent 65%);
+	}
+	.pui-ws-rings {
+		position: absolute;
+		display: grid;
+		place-items: center;
+		i {
+			grid-area: 1 / 1;
+			border-radius: 50%;
+			border: 1.5px solid color-mix(in srgb, var(--ws-p) 30%, transparent);
+			width: 200px;
+			height: 200px;
+			opacity: 0;
+			animation: pui-ws-ring 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+		}
+		i:nth-child(2) {
+			animation-delay: 0.1s;
+		}
+		i:nth-child(3) {
+			animation-delay: 0.2s;
+		}
+	}
+	.pui-ws-center {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		text-align: center;
+		animation: pui-ws-in 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+	}
+	.pui-ws-logo {
+		display: grid;
+		place-items: center;
+		width: 132px;
+		height: 132px;
+		padding: 20px;
+		border-radius: 34px;
+		background: rgba(255, 255, 255, 0.92);
+		border: 1px solid rgba(255, 255, 255, 0.95);
+		box-shadow:
+			0 0 0 8px color-mix(in srgb, var(--ws-p) 10%, transparent),
+			0 30px 60px -20px color-mix(in srgb, var(--ws-p) 55%, transparent);
+		img {
+			max-width: 100%;
+			max-height: 100%;
+			object-fit: contain;
+		}
+	}
+	.pui-ws-hello {
+		margin-top: 26px;
+		font-size: 30px;
+		font-weight: 750;
+		letter-spacing: -0.02em;
+		background: linear-gradient(120deg, var(--heading-color, #1b2033) 20%, var(--ws-p) 70%, var(--ws-a));
+		-webkit-background-clip: text;
+		background-clip: text;
+		color: transparent;
+		animation: pui-ws-in 0.4s 0.06s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+	}
+	.pui-ws-company {
+		margin-top: 4px;
+		font-size: 15px;
+		font-weight: 500;
+		color: var(--text-muted, #667085);
+		animation: pui-ws-in 0.4s 0.12s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+	}
+	.pui-ws-bar {
+		width: 160px;
+		height: 4px;
+		margin-top: 24px;
+		border-radius: 4px;
+		overflow: hidden;
+		background: color-mix(in srgb, var(--ws-p) 14%, transparent);
+		span {
+			display: block;
+			height: 100%;
+			border-radius: inherit;
+			background: linear-gradient(90deg, var(--ws-p), var(--ws-a));
+			transform-origin: left;
+			animation: pui-ws-bar 0.75s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+		}
+	}
+}
+html[data-theme="dark"] .pui-welcome-screen .pui-ws-logo {
+	background: rgba(255, 255, 255, 0.95);
+}
+
+@keyframes pui-ws-in {
+	from {
+		opacity: 0;
+		transform: translateY(14px) scale(0.96);
+	}
+}
+@keyframes pui-ws-ring {
+	0% {
+		opacity: 0.9;
+		transform: scale(0.6);
+	}
+	100% {
+		opacity: 0;
+		transform: scale(3.2);
+	}
+}
+@keyframes pui-ws-bar {
+	from {
+		transform: scaleX(0);
+	}
+	to {
+		transform: scaleX(1);
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.pui-welcome-screen * {
+		animation: none !important;
+	}
+}

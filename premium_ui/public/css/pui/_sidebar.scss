@@ -84,11 +84,11 @@ html[data-pui-on][data-pui-sidebar="modern"] {
 		box-shadow: none;
 		.item-anchor,
 		.sidebar-item-label {
-			color: var(--pui-sb-active, var(--pui-primary, var(--primary)));
+			color: var(--pui-sb-active, var(--pui-primary-strong, var(--pui-primary, var(--primary))));
 			font-weight: 600;
 		}
 		.sidebar-item-icon svg {
-			stroke: var(--pui-sb-active, var(--pui-primary, var(--primary)));
+			stroke: var(--pui-sb-active, var(--pui-primary-strong, var(--pui-primary, var(--primary))));
 		}
 	}
 

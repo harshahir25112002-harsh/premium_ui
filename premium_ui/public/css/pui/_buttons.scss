@@ -2,9 +2,10 @@
 // and the theme defines a primary colour or a non-default style.
 // Frappe's own :active !important rules are left intact.
 
-$p: var(--pui-primary, var(--btn-primary));
+$p: var(--pui-fill, var(--pui-primary, var(--btn-primary)));
 $on: var(--pui-on-primary, var(--neutral));
-$acc: var(--pui-accent, var(--pui-primary, var(--btn-primary)));
+// gradient end: a deeper shade of the same colour, so white text stays readable
+$acc: color-mix(in srgb, var(--pui-fill, var(--pui-primary, var(--btn-primary))) 78%, #000);
 $danger: var(--red-500, #e03636);
 
 // ---------- shared (all styles) ----------

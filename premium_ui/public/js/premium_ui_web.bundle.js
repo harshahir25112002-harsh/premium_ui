@@ -13,26 +13,19 @@
 		stock: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>',
 		accounts: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V10M9 21V10M15 21V10M19 21V10M12 3 3 8h18z"/></svg>',
 		people: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M17 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"/></svg>',
+		spark: '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9z"/><path d="M19 14l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9z" opacity=".7"/></svg>',
+		capslock: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 4 12h4v4h8v-4h4z"/><path d="M8 20h8"/></svg>',
 		check: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
 	};
 	const t = (s) => (window.__ ? __(s) : s);
 
-	// Colours of the theme last used on the desk (saved by the desk theme engine), so the
-	// login page changes with the theme. Falls back to the site's default theme.
-	(function apply_saved_theme() {
-		if (!/^\/login/.test(location.pathname)) return;
-		try {
-			const c = JSON.parse(localStorage.getItem("pui_login_theme") || "null");
-			const ok = (v) => typeof v === "string" && /^#[0-9a-f]{3,8}$/i.test(v);
-			if (!c || !ok(c.p)) return;
-			const r = document.documentElement.style;
-			r.setProperty("--pui-login-primary", c.p);
-			r.setProperty("--pui-login-accent", ok(c.a) ? c.a : c.p);
-			if (ok(c.on)) r.setProperty("--pui-login-on-primary", c.on);
-		} catch (e) {
-			/* storage blocked or old data */
-		}
-	})();
+	// The login page always uses the system default theme (set on the server in
+	// Premium UI Settings), so every user and every logout sees the same page.
+	try {
+		localStorage.removeItem("pui_login_theme"); // old per-browser copy
+	} catch (e) {
+		/* storage blocked */
+	}
 
 	function on_ready(fn) {
 		if (window.frappe && frappe.ready) frappe.ready(fn);
@@ -41,7 +34,7 @@
 	}
 
 	// ---------------- captcha ----------------
-	const cap = { enabled: false, token: null, length: 5, busy: false, el: null };
+	const cap = { enabled: false, token: null, length: 4, busy: false, el: null };
 
 	function cap_msg(text) {
 		if (!cap.el) return;
@@ -72,7 +65,7 @@
 				}
 				cap.enabled = true;
 				cap.token = d.token;
-				cap.length = d.length || 5;
+				cap.length = d.length || 4;
 				if (!cap.el) build_captcha();
 				if (!cap.el) return;
 				const ink = cap.el.querySelector(".pui-captcha-ink");
@@ -237,7 +230,7 @@
 							<div class="pui-sc-area">
 								<div class="pui-sc-label">${t("Performance")}</div>
 								<svg viewBox="0 0 320 120" preserveAspectRatio="none">
-									<defs><linearGradient id="pui-sc-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+									<defs><linearGradient id="pui-sc-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" class="pui-sc-stop-a"/><stop offset="1" class="pui-sc-stop-b"/></linearGradient></defs>
 									<path class="fill" d="M0 92 C30 86 50 70 80 74 S130 46 160 54 S215 26 245 34 S295 12 320 16 V120 H0Z"/>
 									<path class="line" d="M0 92 C30 86 50 70 80 74 S130 46 160 54 S215 26 245 34 S295 12 320 16"/>
 									<path class="line2" d="M0 104 C40 100 60 92 95 94 S150 80 185 84 S250 66 320 60"/>
@@ -272,7 +265,8 @@
 		if (head && !head.querySelector(".pui-welcome")) {
 			const w = document.createElement("div");
 			w.className = "pui-welcome";
-			w.textContent = t("Welcome Back");
+			w.innerHTML = `<span class="pui-welcome-text"></span><i class="pui-welcome-ic" aria-hidden="true">${ICON.spark}</i>`;
+			w.querySelector(".pui-welcome-text").textContent = t("Welcome Back");
 			const h4 = head.querySelector("h4");
 			h4 ? h4.before(w) : head.append(w);
 		}
@@ -283,6 +277,25 @@
 		}
 	}
 
+	// Caps Lock warning under the password field
+	function setup_capslock() {
+		const pwd = document.querySelector(".for-login #login_password");
+		if (!pwd || pwd.dataset.puiCaps) return;
+		pwd.dataset.puiCaps = "1";
+		const note = document.createElement("div");
+		note.className = "pui-capslock";
+		note.hidden = true;
+		note.innerHTML = `${ICON.capslock}<span></span>`;
+		note.querySelector("span").textContent = t("Caps Lock Is On");
+		(pwd.closest(".form-group") || pwd.parentElement).append(note);
+		const check = (e) => {
+			if (e && e.getModifierState) note.hidden = !e.getModifierState("CapsLock");
+		};
+		pwd.addEventListener("keydown", check);
+		pwd.addEventListener("keyup", check);
+		pwd.addEventListener("blur", () => (note.hidden = true));
+	}
+
 	on_ready(() => {
 		if (!document.getElementById("page-login") && !document.querySelector(".for-login")) return;
 		try {
@@ -291,6 +304,11 @@
 			console.error("Premium UI: captcha setup failed", e);
 		}
 		if (document.body.classList.contains("pui-login")) {
+			try {
+				setup_capslock();
+			} catch (e) {
+				/* optional */
+			}
 			try {
 				build_showcase();
 			} catch (e) {

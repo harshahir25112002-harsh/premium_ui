@@ -24,7 +24,7 @@ from frappe import _
 from frappe.rate_limiter import rate_limit
 
 ALPHABET = "0123456789"  # numbers only
-LENGTH = 5
+LENGTH = 4
 TTL = 300
 FONTS = [
 	"/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
@@ -73,13 +73,13 @@ def _draw(code):
 		x, y = rnd.randrange(w), rnd.randrange(h)
 		d.ellipse([x, y, x + 2, y + 2], fill=rnd.randint(40, 90))
 	# digits, each rotated and placed on its own
-	step = (w - 30) / len(code)
+	step = (w - 40) / len(code)
 	for i, ch in enumerate(code):
 		font = _font(rnd.randint(64, 72))
 		tile = Image.new("L", (80, 92), 0)
 		ImageDraw.Draw(tile).text((16, 2), ch, font=font, fill=255)
 		tile = tile.rotate(rnd.uniform(-22, 22), resample=Image.BICUBIC)
-		alpha.paste(255, (int(12 + i * step + rnd.uniform(-3, 3)) - 8, rnd.randint(-6, 2)), tile)
+		alpha.paste(255, (int(20 + i * step + rnd.uniform(-3, 3)) - 8, rnd.randint(-6, 2)), tile)
 	# two wavy strike lines through the digits
 	for _i in range(2):
 		amp, phase, y0, per = rnd.uniform(6, 12), rnd.uniform(0, 6.3), rnd.randint(34, 60), rnd.uniform(18, 30)
@@ -89,7 +89,7 @@ def _draw(code):
 	img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
 	img.putalpha(alpha)
 	buf = io.BytesIO()
-	img.save(buf, format="PNG", optimize=True)
+	img.save(buf, format="PNG")
 	return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
 
 

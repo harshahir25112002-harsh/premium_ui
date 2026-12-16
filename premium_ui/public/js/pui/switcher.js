@@ -55,40 +55,29 @@ frappe.provide("premium_ui");
 			return;
 		}
 		const data = await frappe.xcall("premium_ui.api.get_switcher_data");
+		if (!data.is_admin) {
+			frappe.msgprint(__("The theme is chosen by your administrator."));
+			return;
+		}
 		const snapshot = premium_ui.snapshot();
 		const current_name = data.theme && data.theme.name;
 		let chosen = current_name;
 		let density = data.density || "Comfortable";
 		let saved = false;
-		const can_choose = data.allow_user_theme || data.is_admin;
 
 		const d = new frappe.ui.Dialog({
 			title: __("Premium Theme"),
 			size: "extra-large",
 			fields: [{ fieldtype: "HTML", fieldname: "body" }],
-			primary_action_label: __("Apply"),
+			primary_action_label: __("Apply for Everyone"),
 			async primary_action() {
 				try {
-					const make_default = d.$wrapper.find(".pui-make-default").is(":checked");
-					const lock = d.$wrapper.find(".pui-lock").is(":checked");
-					let state;
-					if (data.is_admin && (make_default || lock !== !!data.locked)) {
-						state = await frappe.xcall("premium_ui.api.set_global_default", {
-							theme: make_default ? chosen : data.default_theme,
-							lock: lock ? 1 : 0,
-						});
-					}
-					const may_pick_theme = can_choose && !(data.locked && !data.is_admin);
-					state = await frappe.xcall("premium_ui.api.save_preference", {
-						theme: may_pick_theme ? chosen : null,
-						density,
-					});
+					const state = await frappe.xcall("premium_ui.api.apply_for_everyone", { theme: chosen, density });
 					saved = true;
 					if (state) premium_ui.apply_state(state);
-					const theme = state && state.theme;
-					if (theme) premium_ui._set_frappe_mode(theme.mode, true);
+					if (state && state.theme) premium_ui._set_frappe_mode(state.theme.mode, true);
 					d.hide();
-					frappe.show_alert({ message: __("Theme applied"), indicator: "green" });
+					frappe.show_alert({ message: __("Theme applied for all users"), indicator: "green" });
 				} catch (e) {
 					console.error(e);
 				}
@@ -96,33 +85,11 @@ frappe.provide("premium_ui");
 		});
 
 		const themes_html = data.themes.map((t) => card_html(t, t.name === current_name)).join("");
-		const locked_note =
-			data.locked && !data.is_admin
-				? `<div class="pui-note">${__("Your administrator has locked the theme. You can still change density.")}</div>`
-				: !data.allow_user_theme && !data.is_admin
-				? `<div class="pui-note">${__("Choosing your own theme is turned off by your administrator.")}</div>`
-				: "";
-		const admin_html = data.is_admin
-			? `<div class="pui-admin">
-					<div class="pui-section-title">${__("Administrator")}</div>
-					<label class="pui-check-row"><input type="checkbox" class="pui-make-default">
-						<span>${__("Make the selected theme the default for everyone")}</span></label>
-					<label class="pui-check-row"><input type="checkbox" class="pui-lock" ${data.locked ? "checked" : ""}>
-						<span>${__("Lock the default theme for everyone")}</span></label>
-					<div class="pui-admin-links">
-						<a href="/app/premium-ui-settings">${__("Premium UI Settings")}</a>
-						<a href="/app/ui-theme">${__("Manage Themes")}</a>
-						<a href="/app/theme-studio">${__("Theme Studio")}</a>
-					</div>
-					<div class="pui-hint">${__("Current default")}: <b>${esc(data.default_theme || "-")}</b></div>
-			   </div>`
-			: "";
-
 		d.fields_dict.body.$wrapper.html(`
 			<div class="pui-switcher">
-				${locked_note}
+				<div class="pui-note">${__("The theme you apply here is used by every user and on the login page.")}</div>
 				<div class="pui-section-title">${__("Theme")}</div>
-				<div class="pui-theme-grid ${can_choose && !(data.locked && !data.is_admin) ? "" : "disabled"}">${themes_html}</div>
+				<div class="pui-theme-grid">${themes_html}</div>
 				<div class="pui-row">
 					<div>
 						<div class="pui-section-title">${__("Density")}</div>
@@ -134,7 +101,13 @@ frappe.provide("premium_ui");
 						</div>
 					</div>
 				</div>
-				${admin_html}
+				<div class="pui-admin">
+					<div class="pui-admin-links">
+						<a href="/app/premium-ui-settings">${__("Premium UI Settings")}</a>
+						<a href="/app/ui-theme">${__("Manage Themes")}</a>
+						<a href="/app/theme-studio">${__("Theme Studio")}</a>
+					</div>
+				</div>
 				<div class="pui-hint">${__("Tip: if anything ever looks wrong, open the desk with ?pui_safe=1 to load plain Frappe.")}</div>
 			</div>`);
 
@@ -142,7 +115,6 @@ frappe.provide("premium_ui");
 		const preview = () => premium_ui.preview(theme_by_name[chosen] || data.theme, density);
 
 		d.$wrapper.on("click", ".pui-theme-card", function () {
-			if (!can_choose || (data.locked && !data.is_admin)) return;
 			chosen = $(this).attr("data-theme");
 			d.$wrapper.find(".pui-theme-card").removeClass("selected").attr("aria-pressed", "false");
 			$(this).addClass("selected").attr("aria-pressed", "true");
@@ -172,7 +144,7 @@ frappe.provide("premium_ui");
 	};
 
 	premium_ui.save_preference = async function (name) {
-		const state = await frappe.xcall("premium_ui.api.save_preference", { theme: name });
+		const state = await frappe.xcall("premium_ui.api.apply_for_everyone", { theme: name });
 		premium_ui.apply_state(state);
 		if (state.theme) premium_ui._set_frappe_mode(state.theme.mode, true);
 		frappe.show_alert({ message: __("Theme applied"), indicator: "green" });
