@@ -309,20 +309,33 @@ body.pui-login {
 	--pc-p: var(--pui-login-primary, var(--primary, #2563eb));
 	--pc-a: var(--pui-login-accent, var(--pc-p));
 	margin-bottom: 14px;
+	// full width on every login layout (newer Frappe builds the form from flex columns
+	// that would otherwise shrink the row to its content)
+	width: 100%;
+	align-self: stretch;
+	box-sizing: border-box;
 	.pui-captcha-row {
 		display: flex;
 		align-items: stretch;
 		gap: 8px;
+		width: 100%;
 	}
 	.pui-captcha-field {
 		position: relative;
 		flex: 1 1 auto;
 		min-width: 0;
+		display: flex;
+		align-items: center;
 		input,
 		input.form-control {
-			height: 46px;
+			// own size: newer login pages give .form-control their own height and width
+			display: block;
+			width: 100% !important;
+			min-width: 0;
+			height: 46px !important;
+			box-sizing: border-box;
 			margin: 0 !important;
-			padding-left: 40px;
+			padding-left: 40px !important;
 			letter-spacing: 0.35em;
 			font-weight: 650;
 			font-variant-numeric: tabular-nums;

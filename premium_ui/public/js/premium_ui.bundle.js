@@ -4,6 +4,7 @@ import "./pui/switcher.js";
 import "./pui/list.js";
 import "./pui/notes.js";
 import "./pui/sidebar.js";
+import "./pui/menus.js";
 import "./pui/desktop.js";
 import "./pui/countup.js";
 import "./pui/skeleton.js";
