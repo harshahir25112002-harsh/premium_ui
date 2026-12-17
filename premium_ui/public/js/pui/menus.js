@@ -1,6 +1,6 @@
 // Premium UI: tidy the two user menus (sidebar app menu and Desktop avatar menu).
 //
-// - Only System Managers see Help (sidebar), About and Reset Desktop Layout (avatar).
+// - Only System Managers see Help and Reload (sidebar), About and Reset Desktop Layout (avatar).
 // - Logout is always the last entry, for every user (apps that add rows through Navbar
 //   Settings used to land after it).
 // - Frappe Support is not offered while Premium UI is on.
@@ -42,7 +42,7 @@ frappe.provide("premium_ui");
 		return list;
 	}
 	premium_ui.tidy_avatar_menu = (items) => tidy(items, ["About", "Reset Desktop Layout"]);
-	premium_ui.tidy_sidebar_menu = (items) => tidy(items, ["Help"], { divider: true });
+	premium_ui.tidy_sidebar_menu = (items) => tidy(items, ["Help", "Reload"], { divider: true });
 
 	// ---- sidebar app menu ----
 	function patch_sidebar() {
