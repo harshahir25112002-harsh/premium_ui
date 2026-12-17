@@ -132,3 +132,16 @@ html[data-pui-on][data-pui-sidebar="modern"] {
 		}
 	}
 }
+
+// Sidebar header: show only the workspace name (e.g. "Buying"), not the app it comes
+// from ("ERPNext") underneath; the name centres next to the icon.
+html[data-pui-on] .body-sidebar .sidebar-header {
+	.header-subtitle {
+		display: none;
+	}
+	.title-container {
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+	}
+}

@@ -100,6 +100,21 @@ html[data-pui-on][data-pui-desktop] #page-desktop {
 	.desktop-container > .icons-container > .icons {
 		gap: 18px;
 	}
+	// Centre the app cards: Frappe's 6-column grid leaves a short last row on the left.
+	// Frappe shows the visible page with an inline "display: grid" (other pages stay
+	// display:none), so only that page becomes a wrapping row that centres each line.
+	// Small screens keep Frappe's 3-column grid.
+	@media (min-width: 768px) {
+		.desktop-container > .icons-container > .icons[style*="display: grid"] {
+			display: flex !important;
+			flex-wrap: wrap;
+			justify-content: center;
+			// at most 6 cards a row: 6 x 150px cards + 5 x 18px gaps
+			width: 990px;
+			max-width: 100%;
+			margin-inline: auto;
+		}
+	}
 	.desktop-container > .icons-container > .icons > .desktop-icon {
 		--tile-c: var(--pui-desk-c);
 		width: 150px;
@@ -344,19 +359,13 @@ html[data-pui-on][data-pui-desktop] #page-desktop {
 		}
 	}
 
-	// Wide screens: Recently Opened is a panel on the right with its own scroll; the app
-	// cards and greeting centre in the space left of it. Narrower screens keep it below.
+	// Wide screens: Recently Opened is a panel that waits just off the right edge of the
+	// screen and slides in when the mouse reaches that edge (or keyboard focus enters it);
+	// it slides away again when the mouse leaves. It takes no room, so the greeting and app
+	// cards centre on the whole screen, under the search bar. Narrower screens keep the
+	// list below the cards.
 	@media (min-width: 1360px) {
 		--pui-recent-w: 300px;
-		.desktop-wrapper.pui-has-recent {
-			padding-inline-end: calc(var(--pui-recent-w) + 24px);
-			// the top bar (search, notifications, avatar) still spans the whole screen
-			> .desktop-navbar {
-				width: auto;
-				max-width: none;
-				margin-inline-end: calc(-1 * (var(--pui-recent-w) + 24px));
-			}
-		}
 		.desktop-wrapper:not(.pui-has-recent) .pui-home,
 		// Edit Layout: the panel steps aside so Frappe's Save / Discard (bottom right) and
 		// the whole grid stay free; it returns when editing ends
@@ -369,25 +378,67 @@ html[data-pui-on][data-pui-desktop] #page-desktop {
 			right: 24px;
 			z-index: 5;
 		}
-		.desktop-wrapper.pui-has-recent[data-mode] {
-			padding-inline-end: 0;
-			> .desktop-navbar {
-				margin-inline-end: 0;
-			}
-		}
 		.pui-home {
+			// 1 slides out to the right; -1 to the left on right-to-left screens
+			--pui-recent-dir: 1;
 			position: fixed;
 			top: 72px;
 			bottom: 16px;
 			inset-inline-end: 16px;
-			z-index: 2;
+			z-index: 6;
 			width: var(--pui-recent-w);
 			margin: 0;
 			padding: 16px 12px 12px;
 			gap: 0;
 			border-radius: 20px;
 			border: 1px solid color-mix(in srgb, var(--border-color) 75%, transparent);
-			background: color-mix(in srgb, var(--card-bg) 88%, transparent);
+			// it now sits over the page: nearly solid, with a soft shadow when open
+			background: color-mix(in srgb, var(--card-bg) 96%, transparent);
+			backdrop-filter: blur(16px) saturate(160%);
+			-webkit-backdrop-filter: blur(16px) saturate(160%);
+			box-shadow: none;
+			// closed: just past the screen edge (its own width + the 16px gap)
+			transform: translateX(calc(var(--pui-recent-dir) * (100% + 16px)));
+			// a short pause before closing, so a mouse that slips off briefly keeps it open
+			transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) 0.25s, box-shadow 0.3s ease 0.25s;
+
+			// hover strip: a 24px band along the screen edge (it sits just outside the
+			// panel, so it moves with it and also keeps the panel open from its side)
+			&::before {
+				content: "";
+				position: absolute;
+				top: 0;
+				bottom: 0;
+				inset-inline-end: 100%;
+				width: 24px;
+			}
+			// handle: a small bar on the screen edge that shows where the panel is
+			&::after {
+				content: "";
+				position: absolute;
+				top: 50%;
+				inset-inline-end: calc(100% + 5px);
+				width: 5px;
+				height: 56px;
+				margin-top: -28px;
+				border-radius: 999px;
+				background: color-mix(in srgb, var(--pui-desk-c) 45%, transparent);
+				transition: opacity 0.2s ease 0.25s;
+			}
+
+			&:hover,
+			&:focus-within {
+				transform: none;
+				transition-delay: 0s;
+				box-shadow: 0 24px 60px -24px rgba(16, 24, 40, 0.35);
+				&::after {
+					opacity: 0;
+					transition-delay: 0s;
+				}
+			}
+		}
+		@at-root html[data-pui-on][data-pui-desktop][dir="rtl"] #page-desktop .pui-home {
+			--pui-recent-dir: -1;
 		}
 		.pui-recent {
 			display: flex;

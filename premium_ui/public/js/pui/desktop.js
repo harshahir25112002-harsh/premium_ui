@@ -254,15 +254,21 @@ frappe.provide("premium_ui");
 	// Frappe 16.0 to 16.3 have no add_menu_item(): their Desktop builds the avatar menu in one
 	// frappe.ui.create_menu() call. Add our entries to that call only (the menu on
 	// .desktop-avatar); entries already there (newer versions) are never added twice.
+	// The same call also drops Frappe's "Frappe Support" entry while Premium UI is on.
 	(function () {
 		const create = frappe.ui && frappe.ui.create_menu;
 		if (typeof create !== "function" || create.__pui) return;
 		const wrapped = function (opts) {
 			try {
 				if (opts && Array.isArray(opts.menu_items) && opts.parent && $(opts.parent).is(".desktop-avatar")) {
-					const have = new Set(opts.menu_items.map((m) => m && m.label));
+					// with Premium UI on, the avatar menu has no "Frappe Support" link
+					const own = premium_ui.is_active && premium_ui.is_active()
+						? opts.menu_items.filter((m) => !(m && m.label === "Frappe Support"))
+						: opts.menu_items;
+					const have = new Set(own.map((m) => m && m.label));
 					const extra = avatar_items().filter((i) => !have.has(i.label));
-					if (extra.length) arguments[0] = Object.assign({}, opts, { menu_items: [...opts.menu_items, ...extra] });
+					if (extra.length || own.length !== opts.menu_items.length)
+						arguments[0] = Object.assign({}, opts, { menu_items: [...own, ...extra] });
 				}
 			} catch (e) {
 				/* never block Frappe's menu */
