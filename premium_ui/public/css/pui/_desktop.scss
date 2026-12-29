@@ -536,20 +536,21 @@ html[data-pui-on] .desktop-wrapper[data-mode] > .edit-mode-buttons {
 		visibility: hidden;
 	}
 }
-// wider screens: just below the header at the right, on a small card so they stay readable
-// while the grid scrolls under them (narrow screens have no room there: header, above)
+// wider screens: just below the header at the right (narrow screens have no room there:
+// header, above). Two normal small buttons, no card around them.
 @media (min-width: 801px) {
 	html[data-pui-on] .desktop-wrapper[data-mode] > .edit-mode-buttons {
 		top: 96px;
 		inset-inline-end: 36px;
-		padding: 8px;
-		border-radius: 14px;
-		background: var(--card-bg);
-		border: 1px solid var(--border-color);
-		box-shadow: 0 8px 24px -12px rgba(16, 24, 40, 0.3);
-		> .btn {
-			min-width: 96px;
-			height: 36px;
-		}
 	}
+}
+html[data-pui-on] .desktop-wrapper[data-mode] > .edit-mode-buttons > .btn {
+	height: 28px;
+	padding: 0 12px;
+	border: 0;
+	border-radius: 8px;
+	font-size: var(--text-sm);
+}
+html[data-pui-on] .desktop-wrapper[data-mode] > .edit-mode-buttons > .discard {
+	background: var(--control-bg);
 }
