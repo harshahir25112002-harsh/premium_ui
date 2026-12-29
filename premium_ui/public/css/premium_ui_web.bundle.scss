@@ -271,6 +271,12 @@ body.pui-login {
 			border-color: color-mix(in srgb, var(--pl-p) 35%, var(--pl-input-line));
 		}
 	}
+	// only username/password login: hide the "or" divider, social logins
+	// (Google etc.), Frappe Cloud and "Login with Email Link"
+	.social-logins {
+		display: none !important;
+	}
+
 	.login-divider,
 	.text-muted,
 	.page-card p {
