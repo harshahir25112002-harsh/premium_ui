@@ -190,3 +190,21 @@ frappe.provide("premium_ui");
 
 	if (premium_ui.is_active && premium_ui.is_active()) $(init);
 })();
+
+// Edit Sidebar mode: Frappe's row menu is attached to <body>, so the row loses :hover (and
+// its drag / three dots buttons) as soon as the mouse moves onto the menu. Mark the row
+// while its menu is open.
+(function () {
+	const sync = (e) => {
+		const btn = e.target.closest && e.target.closest(".body-sidebar .edit-menu");
+		// after Frappe's own handlers have opened or closed the menu
+		setTimeout(() => {
+			$(".body-sidebar .pui-menu-open").removeClass("pui-menu-open");
+			if (btn && $(".context-menu:visible").length) {
+				$(btn).closest(".standard-sidebar-item").addClass("pui-menu-open");
+			}
+		}, 0);
+	};
+	document.addEventListener("click", sync, true);
+	document.addEventListener("keydown", (e) => e.key === "Escape" && sync(e), true);
+})();

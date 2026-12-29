@@ -145,3 +145,69 @@ html[data-pui-on] .body-sidebar .sidebar-header {
 		justify-content: center;
 	}
 }
+
+// Sidebar "Edit Sidebar" mode, on the dark sidebar: the row buttons (drag, three dots) and
+// Discard / Save.
+html[data-pui-on] .body-sidebar {
+	.sidebar-item-edit-controls .btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 28px;
+		height: 28px;
+		padding: 0;
+		border: 0;
+		border-radius: 8px;
+		color: #fff;
+		background: rgba(255, 255, 255, 0.14);
+		box-shadow: none;
+		svg {
+			width: 14px;
+			height: 14px;
+			margin: 0;
+			color: #fff;
+			stroke: #fff;
+		}
+		&:hover,
+		&:focus {
+			background: rgba(255, 255, 255, 0.28);
+		}
+	}
+	// a row whose menu is open keeps its buttons when the mouse moves onto the menu
+	.standard-sidebar-item.pui-menu-open {
+		background: rgba(255, 255, 255, 0.1);
+		.sidebar-item-edit-controls:not(.hidden) {
+			visibility: visible;
+		}
+		.sidebar-item-control {
+			visibility: hidden;
+		}
+	}
+	.bottom-edit-controls:not(.hidden) {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 8px;
+		> button {
+			height: 34px;
+			margin: 0;
+			border-radius: 10px;
+			font-weight: 600;
+		}
+		.discard-button {
+			color: #fff;
+			background: transparent;
+			border: 1px solid rgba(255, 255, 255, 0.4);
+			&:hover {
+				background: rgba(255, 255, 255, 0.12);
+			}
+		}
+		.save-sidebar {
+			color: #101c45;
+			background: #fff;
+			border: 1px solid #fff;
+			&:hover {
+				background: rgba(255, 255, 255, 0.88);
+			}
+		}
+	}
+}

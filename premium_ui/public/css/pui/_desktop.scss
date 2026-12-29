@@ -367,16 +367,10 @@ html[data-pui-on][data-pui-desktop] #page-desktop {
 	@media (min-width: 1360px) {
 		--pui-recent-w: 300px;
 		.desktop-wrapper:not(.pui-has-recent) .pui-home,
-		// Edit Layout: the panel steps aside so Frappe's Save / Discard (bottom right) and
-		// the whole grid stay free; it returns when editing ends
+		// Edit Layout: the panel steps aside so the whole grid stays free; it returns when
+		// editing ends
 		.desktop-wrapper[data-mode] .pui-home {
 			display: none;
-		}
-		.desktop-wrapper[data-mode] > .edit-mode-buttons {
-			position: fixed;
-			bottom: 24px;
-			right: 24px;
-			z-index: 5;
 		}
 		.pui-home {
 			// 1 slides out to the right; -1 to the left on right-to-left screens
@@ -521,5 +515,24 @@ html[data-pui-on][data-pui-desktop][data-theme="dark"] #page-desktop {
 			animation: pui-rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
 			animation-delay: calc(var(--i, 0) * 50ms + 0.1s);
 		}
+	}
+}
+
+// Edit Layout: Discard / Save sit at the top right, in the header beside the notification
+// bell, so they stay in view while scrolling and a chat bubble from another app at the
+// bottom corner can't cover them.
+html[data-pui-on] .desktop-wrapper[data-mode] > .edit-mode-buttons {
+	position: fixed;
+	top: 9px;
+	bottom: auto;
+	right: auto;
+	inset-inline-end: 112px;
+	z-index: 1030;
+	gap: 8px;
+}
+// narrow screens have no room for both: the search box steps aside while editing
+@media (max-width: 800px) {
+	html[data-pui-on] .desktop-wrapper[data-mode] .desktop-search-wrapper {
+		visibility: hidden;
 	}
 }
