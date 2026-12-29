@@ -193,13 +193,24 @@ frappe.provide("premium_ui");
 
 // Edit Sidebar mode: Frappe's row menu is attached to <body>, so the row loses :hover (and
 // its drag / three dots buttons) as soon as the mouse moves onto the menu. Mark the row
-// while its menu is open.
+// while its menu is open, and close the menu once the mouse rests on another row, so only
+// one row is ever active.
 (function () {
+	const DELAY = 250; // long enough to cross the gap between the three dots and the menu
+	let timer = null;
+	const cancel = () => {
+		clearTimeout(timer);
+		timer = null;
+	};
+	const unmark = () => {
+		cancel();
+		$(".body-sidebar .pui-menu-open").removeClass("pui-menu-open");
+	};
 	const sync = (e) => {
 		const btn = e.target.closest && e.target.closest(".body-sidebar .edit-menu");
 		// after Frappe's own handlers have opened or closed the menu
 		setTimeout(() => {
-			$(".body-sidebar .pui-menu-open").removeClass("pui-menu-open");
+			unmark();
 			if (btn && $(".context-menu:visible").length) {
 				$(btn).closest(".standard-sidebar-item").addClass("pui-menu-open");
 			}
@@ -207,4 +218,15 @@ frappe.provide("premium_ui");
 	};
 	document.addEventListener("click", sync, true);
 	document.addEventListener("keydown", (e) => e.key === "Escape" && sync(e), true);
+	document.addEventListener("mouseover", (e) => {
+		const open = document.querySelector(".body-sidebar .pui-menu-open");
+		if (!open) return;
+		const row = e.target.closest && e.target.closest(".body-sidebar .standard-sidebar-item");
+		if (!row || row === open) return cancel(); // on the menu, its own row or elsewhere
+		if (timer) return;
+		timer = setTimeout(() => {
+			(frappe.visible_menus || []).forEach((menu) => menu.hide());
+			unmark();
+		}, DELAY);
+	});
 })();

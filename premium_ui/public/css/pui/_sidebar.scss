@@ -179,8 +179,15 @@ html[data-pui-on] .body-sidebar {
 		.sidebar-item-edit-controls:not(.hidden) {
 			visibility: visible;
 		}
-		.sidebar-item-control {
-			visibility: hidden;
+	}
+	// Edit Sidebar: the down arrow sits where the row buttons appear, so it steps aside
+	// while they are showing
+	.standard-sidebar-item:has(.sidebar-item-edit-controls:not(.hidden)) {
+		&:hover,
+		&.pui-menu-open {
+			.sidebar-item-control {
+				visibility: hidden;
+			}
 		}
 	}
 	.bottom-edit-controls:not(.hidden) {
