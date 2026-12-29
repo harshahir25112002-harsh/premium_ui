@@ -230,3 +230,15 @@ frappe.provide("premium_ui");
 		}, DELAY);
 	});
 })();
+
+// Loading the desk home (/desk): Frappe first draws the last used sidebar (e.g. Stock) and
+// hides it a moment later, once the desktop page is up. Keep it out of sight until then.
+(function () {
+	if (!/^\/(desk|app)\/?$/.test(window.location.pathname)) return;
+	const cls = "pui-booting-home";
+	const root = document.documentElement;
+	const done = () => root.classList.remove(cls);
+	root.classList.add(cls);
+	$(document).one("page-change", () => setTimeout(done, 0));
+	setTimeout(done, 10000); // never leave it hidden if the page fails to load
+})();

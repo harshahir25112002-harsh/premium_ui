@@ -218,3 +218,11 @@ html[data-pui-on] .body-sidebar {
 		}
 	}
 }
+
+// see pui-booting-home in js/pui/sidebar.js
+html.pui-booting-home .body-sidebar-container {
+	visibility: hidden;
+	* {
+		visibility: hidden !important;
+	}
+}
